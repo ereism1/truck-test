@@ -1,0 +1,43 @@
+# Compila o app. O APK de teste sai sempre; o pacote da loja só quando a chave está nos Secrets.
+name: Android
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  compila:
+    runs-on: ubuntu-latest
+    env:
+      TEM_CHAVE: ${{ secrets.CHAVE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run teste
+      - run: npm run android
+      - name: APK de teste
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v7
+        with: { name: truco-apk-de-teste, path: android/app/build/outputs/apk/debug/app-debug.apk }
+      - name: APK e pacote da loja assinados
+        if: env.TEM_CHAVE == 'true'
+        working-directory: android
+        env:
+          CHAVE_BASE64: ${{ secrets.CHAVE_BASE64 }}
+          CHAVE_SENHA: ${{ secrets.CHAVE_SENHA }}
+          CHAVE_ARQUIVO: ${{ runner.temp }}/truco.jks
+        run: |
+          echo "$CHAVE_BASE64" | base64 -d > "$CHAVE_ARQUIVO"
+          ./gradlew assembleRelease bundleRelease --no-daemon
+          rm -f "$CHAVE_ARQUIVO"
+      - uses: actions/upload-artifact@v7
+        if: env.TEM_CHAVE == 'true'
+        with:
+          name: truco-assinado
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab

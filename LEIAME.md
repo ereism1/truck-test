@@ -1,0 +1,51 @@
+# Truco Gaudério
+
+Truco gaudério mano a mano. Roda no navegador, instala no iPhone e no Android e joga sem internet.
+
+- `jogo/` é o código do jogo. Mexe aqui.
+- `www/` é gerada a partir de `jogo/` (`npm run www`). É o site e também o miolo do app.
+- `android/` é o projeto Android (Capacitor).
+- `oficina/` tem os programas que desenham cartas, retratos, texturas e ícones.
+- `testes/` confere as regras e os 1.560 duelos entre as cartas.
+
+## 1. Pôr no ar e instalar no iPhone e no Android
+
+O GitHub Pages gratuito exige repositório público, então o código fica visível pra todo mundo.
+
+1. No repositório: Settings > General, no fim da página, **Change visibility** > **Public**.
+2. Settings > Pages > Source: **GitHub Actions**.
+3. Em Actions, abre **Site** e aperta **Run workflow**. O endereço fica `https://ereism1.github.io/NOME-DO-REPOSITORIO/`.
+4. No celular, abre o endereço. iPhone: Safari > Compartilhar > Adicionar à Tela de Início. Android: menu do jogo > Instalar no celular.
+
+## 2. APK do Android
+
+Cada envio roda a tarefa **Android** em Actions. Quando termina, baixa **truco-apk-de-teste** no fim da página dela.
+
+Esse APK usa uma chave descartável, que muda a cada compilação: pra atualizar, desinstala o anterior.
+
+Desde 30/09/2026, no Brasil, aparelho Android certificado barra app de desenvolvedor não verificado. Pra instalar o APK:
+- pelo cabo, com `adb install app-debug.apk`; ou
+- pelo "advanced flow" do próprio Android, pra quem aceita o risco; ou
+- com conta gratuita de distribuição limitada (até 20 aparelhos), que pede chave fixa: passo 3.
+
+## 3. Chave fixa e loja
+
+Faz isto uma vez, no teu computador. **Guarda o arquivo e a senha em dois lugares: é com eles que tu prova que o app é teu.** O `.gitignore` já impede que a chave suba.
+
+```
+keytool -genkeypair -v -keystore truco.jks -alias truco -keyalg RSA -keysize 4096 -validity 10000
+base64 -w0 truco.jks > chave.txt
+```
+
+No GitHub, em Settings > Secrets and variables > Actions, cria `CHAVE_BASE64` (conteúdo do `chave.txt`) e `CHAVE_SENHA`. Depois apaga o `chave.txt`. Na próxima compilação aparece **truco-assinado**, com o APK e o `.aab` da Play Store.
+
+O identificador `io.github.ereism1.trucogauderio` **não muda mais depois da primeira publicação**. Se quiser outro, troca antes em `capacitor.config.json`, `android/app/build.gradle`, `android/app/src/main/res/values/strings.xml` e na pasta e no `package` do `MainActivity.java`.
+
+A loja pede política de privacidade: já existe em `www/privacidade.html`.
+
+## 4. Testar no computador
+
+```
+npm run servir     # abre http://localhost:8080
+npm run teste
+```

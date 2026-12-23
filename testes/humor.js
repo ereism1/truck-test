@@ -1,0 +1,9 @@
+const M=require('../jogo/motor.js'),H=require('../jogo/humor.js'),P=require('../jogo/prosa.js'),A=require('assert');
+const c=x=>({n:+x.slice(0,-1),s:x.at(-1)}),m=t=>t.split(' ').map(c),n=l=>l.map(x=>x.n+x.s).join(' ');
+A.equal(n(M.cartasDosPontos(m('7E 3C 6E'))),'7E 6E');A.equal(n(M.cartasDosPontos(m('12O 5P 11O'))),'12O 11O');A.equal(n(M.cartasDosPontos(m('4C 6O 1P'))),'6O');A.equal(n(M.cartasDosPontos(m('7C 5C 2C'),true)),'7C 5C 2C');A.equal(n(M.cartasDosPontos(m('2C 5C 7C'),false)),'5C 7C');A.equal(M.cartasDosPontos(m('10C 11O 12P')).length,1);console.log('cartas dos pontos ok');
+for(const t of ['Vai tomar no cu!','Filha da puta!','Vai se foder!','Puta que pariu!','Joga logo, caralho!','Vai à merda!','Ladrão!','tu não joga nada','Tá com medo, tchê?','Corre, que é teu esporte!','Meu cusco joga melhor.','Que sorte é essa?','Bem jogado!','bem jogado, porra!','Tu joga muito!','Desculpa, foi mal.','Buenas!','kkkkkk','que horas são','Paga pra ver!','Tu é cagão, porra!','Mais uma cuia?'])console.log(t.padEnd(28),JSON.stringify(P.tom(t)));
+const B={amancio:{blefe:.15,prudencia:.9,amostras:60},zulmira:{blefe:.45,prudencia:.5,amostras:60},nico:{blefe:1,prudencia:.1,amostras:60}},eu={blefe:.4,prudencia:.4,amostras:60};
+const E={normal:{raiva:0,mimo:0,brio:0},provocado:{raiva:.16,mimo:0,brio:.6},ofendido:{raiva:.85,mimo:0,brio:0},elogiado:{raiva:0,mimo:.8,brio:0}};
+for(const r in B)for(const e in E){const q=H.perfil(B[r],E[e],r);let w=0,N=700,tr=0,vez=0,cor=0,resp=0;
+ for(let i=0;i<N;i++){const s=M.novoJogo({});while(s.vencedor===null){if(s.fim){M.novaMao(s);continue}const p=M.quemAge(s),v=M.visao(s,p),a=M.pensar(v,p?q:eu);if(p){if(s.pend?.tipo==='truco'){resp++;cor+=a.t==='naoquero'}else if(!s.pend&&v.acoes.some(x=>x.t==='truco')){vez++;tr+=a.t==='truco'}}M.aplicar(s,p,a)}w+=s.vencedor===1}
+ console.log(r.padEnd(8),e.padEnd(10),`vence ${(100*w/N).toFixed(0)}%  pede truco ${(100*tr/vez).toFixed(0)}%  corre do truco ${(100*cor/resp).toFixed(0)}%`)}

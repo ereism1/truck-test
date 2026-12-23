@@ -1,0 +1,6 @@
+node_modules/
+*.jks
+*.keystore
+chave.txt
+__pycache__/
+.DS_Store
