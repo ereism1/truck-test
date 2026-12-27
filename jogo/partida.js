@@ -2,12 +2,12 @@
    Funções puras sobre um objeto que vira JSON. O jogo no celular e o servidor do online usam as mesmas. */
 const Partida = (() => {
   const LIMITE = 60000, PERFIL = {
-    amancio: { nome: 'Seu Amâncio', blefe: .15, prudencia: .9, amostras: 160 },
-    zulmira: { nome: 'Dona Zulmira', fem: true, blefe: .45, prudencia: .5, amostras: 160 },
-    nico: { nome: 'Nico Trovoada', blefe: 1, prudencia: .1, amostras: 160 },
-    bento: { nome: 'Bento Payador', blefe: .7, prudencia: .35, amostras: 160 },
-    nena: { nome: 'Vó Nena', fem: true, blefe: .3, prudencia: .65, amostras: 160 },
-    lauro: { nome: 'Lauro Fronteira', blefe: .55, prudencia: .45, amostras: 220 }
+    amancio: { nome: 'Seu Amâncio', curto: 'Amâncio', blefe: .15, prudencia: .9, amostras: 160 },
+    zulmira: { nome: 'Dona Zulmira', curto: 'Zulmira', fem: true, blefe: .45, prudencia: .5, amostras: 160 },
+    nico: { nome: 'Nico Trovoada', curto: 'Nico', blefe: 1, prudencia: .1, amostras: 160 },
+    bento: { nome: 'Bento Payador', curto: 'Bento', blefe: .7, prudencia: .35, amostras: 160 },
+    nena: { nome: 'Vó Nena', curto: 'Vó Nena', fem: true, blefe: .3, prudencia: .65, amostras: 160 },
+    lauro: { nome: 'Lauro Fronteira', curto: 'Lauro', blefe: .55, prudencia: .45, amostras: 220 }
   };
   const time = p => p % 2;
   const bot = (P, p) => P.gente[p].tipo === 'bot' || !!P.gente[p].fora;

@@ -27,6 +27,7 @@ ig(roda(mesa(F), [[0, 'flor'], [1, 'contraflor'], [2, 'achico']]).pts, [0, 4]);
 ig(roda(mesa(['7E 5E 4E', '1C 2P 3C', '7O 5O 1O', '6P 4C 12E']), [[0, 'flor']]).pts, [6, 0]);
 /* envido em cima de quem tem flor: a palavra é dele */
 { const s = roda(mesa(['4E 3E 12O', '7C 6C 1P', '10P 11P 3C', '7O 5O 1O']), [[0, 'envido']]); ig(M.quemPode(s), [3]); A(pode(s, 3).includes('flor')); }
+{ const s = roda(mesa(['4E 3E 12O', '7C 6C 1P', '10P 11P 3C', '7O 5O 1O']), [[0, 'envido']]); ig(M.visao(s, 0).vezDeles, [1, 3]); ig(M.visao(s, 0).espera, []); A(!JSON.stringify(M.visao(s, 0)).includes('"flores":[')); }
 /* vaza: parceiro empatado não parda; adversário empatado parda; empate devolve a vez a quem abriu */
 { const s = roda(mesa(['3C 4E 5E', '4C 4P 5P', '3P 6E 6C', '12E 4O 5O']), [[0, 'carta', 0], [1, 'carta', 0], [2, 'carta', 0], [3, 'carta', 0]]); ig(s.mesa[0].venc, 0); ig(s.vez, 0); }
 { const s = roda(mesa(['3C 4E 5E', '3P 4P 5P', '2C 6E 6C', '12E 4O 5O'], 0), [[0, 'carta', 0], [1, 'carta', 0], [2, 'carta', 0], [3, 'carta', 0]]); ig(s.mesa[0].venc, M.PARDA); ig(s.vez, 0); }

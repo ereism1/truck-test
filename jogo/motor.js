@@ -281,8 +281,9 @@ const Motor = (() => {
       vez: s.vez, pend: s.pend && { ...s.pend }, tento: t && { ...t }, flores: s.flores && s.flores.map((f, w) => f.filter(q => w === eu || s.cantouFlor[q]).length),
       declarou: s.declarou.slice(), cantouFlor: s.cantouFlor.slice(),
       sinais: s.sinais.map((x, q) => (time(q) === eu ? x.slice() : [])),
-      /* quem do meu time responde; do outro lado só se sabe que é a vez deles */
-      espera: pode.filter(q => time(q) === eu || !s.pend), esperaEles: pode.some(q => time(q) !== eu),
+      /* com canto pendente, só se sabe qual time responde: dizer quem entregaria flor escondida */
+      espera: pode.includes(p) ? [p] : [],
+      vezDeles: s.fim ? [] : (s.pend ? s.ativos.filter(q => time(q) !== time(s.pend.de)) : [s.vez]).filter(q => q !== p),
       resumo: s.resumo.slice(), fim: s.fim, vencedor: s.vencedor, prova,
       acoes: acoes(s, p), sinaisMeus: sinaisPossiveis(s, p)
     };
