@@ -32,7 +32,7 @@ const Prosa = (() => {
       h_raiva: ['Agora tu me acordou, guri.', 'Chega. Vou jogar que nem em 74.', '*Agora fodeu. Tu cutucou o velho errado.'],
       h_mimo: ['Assim tu me amolece, guri.', 'Vou até pegar leve. Não conta pra ninguém.'],
       r_desculpa: ['Tá perdoado. O tento eu não devolvo.', 'Passou, passou. Dá carta.'],
-      ganhou: ['Cabelo branco não é enfeite. Boa noite.', 'Leva um mate pro caminho, que é longo.', '*Perdeu pra um velho, caralho. Conta isso em casa.'],
+      ganhou: ['Experiência é isso aí. Boa noite.', 'Leva um mate pro caminho, que é longo.', '*Perdeu pra um velho, caralho. Conta isso em casa.'],
       perdeu: ['Bem jogado, guri. Dói, mas é verdade.', '*Puta que pariu. Me passa a bengala.', 'Hoje foi teu dia. O meu foi em 1974.'],
       r_palavrao: ['Tua boca é suja, mas tuas cartas são piores.', 'Isso é jeito de falar com quem tá te ganhando?', '*Vai tu, que eu já fui e não gostei.', '*Xinga mais alto, porra, que esse ouvido não presta.', '*Vai te foder, guri. Com todo o respeito.'],
       r_provoca: ['Cusco que late não segura carta.', 'Fala menos e joga mais.', 'Já ouvi pior de gente melhor.'],
@@ -154,7 +154,7 @@ const Prosa = (() => {
       parda: ['Dueto!', 'Empatou que nem par de botas.'],
       ganhou_volta: ['E o povo pede mais!', 'Rima rica, tento no bolso.', '*É disso que o povo gosta, porra!'],
       perdeu_volta: ['Verso manco. Acontece.', 'O gaiteiro me distraiu.', '*Caralho, que nota errada!'],
-      ganhou_flor: ['Meu buquê é maior.'], perdeu_flor: ['Murchou a minha.', '*Leva a flor e a porra do vaso.'],
+      ganhou_flor: ['Meu buquê é maior.'], perdeu_flor: ['Meu buquê virou palha.', '*Leva a flor e a porra do vaso.'],
       demora: ['Dá tempo de eu compor um disco?', 'A gaita já cansou de esperar.', '*Joga, caralho, que o baile acaba!'],
       estourou: ['Acabou a música!', 'Perdeu a entrada!'],
       h_raiva: ['Agora a payada é séria.', '*Tu mexeu com o cantor errado, porra.'], h_mimo: ['Assim eu gravo um disco pra ti.', 'Continua, que eu faço a segunda voz.'],
@@ -229,11 +229,103 @@ const Prosa = (() => {
     }
   };
 
+  /* Ditados do Rio Grande e as graças do blefe, cada um no seu jeito. Entram junto com as frases de cima.
+     susto: levou um revés grande | blefe_pego: blefou e apanhou | blefe_deu: blefou e colou | blefe_envido: cantou sem ponto e quiseram
+     pegou_blefe: o outro lado blefou e apanhou | escapa: tá tão faceiro que entrega o próprio blefe | h_alto e h_baixo: moral lá em cima ou no chão */
+  const MAIS = {
+    amancio: {
+      inicio: ['Te aprochega, vivente. O mate tá pronto e a surra também.', 'Não tá morto quem peleia. Mas tu vai cansar.'],
+      truco: ['Tô mais firme que palanque em banhado.', 'Agora a cobra vai fumar palheiro.'], quero: ['Mais firme que prego em polenta, mas quero.', 'Quero. Não tá morto quem peleia.'],
+      correu_truco: ['Vou sair de fininho, que nem guri que quebrou o vaso.', 'Isso aí é mais difícil que nadar de poncho.'], correu_envido: ['Minha mão tá mais curta que coice de porco.'],
+      ganhou_volta: ['Quietinho que nem água de poço, e levei.', 'Boi lerdo bebe água suja, guri.'], perdeu_volta: ['Me fui a la cria.', 'Mais sofrido que joelho de freira em Semana Santa.'],
+      demora: ['Tu é mais devagar que enterro de viúva rica.', 'Te decide, que o minuano não espera.'], tu_correu_truco: ['Te assustou que nem véia em canoa.'],
+      perdeu: ['Me caiu os butiá do bolso. E eram os últimos.'], r_geral: ['Bobagem é espirrar na farofa. Joga.', 'Capaz!'], r_provoca: ['Tu é mais grosso que dedo destroncado.', 'Te aquieta, guaipeca.'],
+      susto: ['Bah, me caiu os butiá do bolso!', 'Mas que barbaridade, tchê!', 'Essa foi de renguear cusco.', '*Puta merda, me caiu os butiá e a guaiaca junto.'],
+      blefe_pego: ['Viu? Por isso que eu não minto. Não tenho prática.', 'Uma mentira por ano, e tu me pega.', 'Fui mentir depois de velho. Bem feito.', 'Mentira tem perna curta, e a minha ainda manca.', '*Fui blefar e me caguei nas bombachas.'],
+      blefe_deu: ['Eu não tinha nada. Setenta anos de cara séria servem pra isso.', 'Tu acreditou no velho? Que guri educado.', 'Cara de santo, mão de chinelo.'],
+      blefe_envido: ['Cantei de teimoso. Ponto que é bom, nada.', 'O ouvido ruim é meu, mas a conta era pior.'],
+      pegou_blefe: ['Blefe na minha frente? Eu inventei isso, guri.', 'Tua cara te entregou antes da carta.', 'Gambá cheira gambá, guri.', '*Quis me enrolar com essa mão de merda?'],
+      escapa: ['Tu é tão educado que eu fico sem jeito: não tenho nada.', 'Pra ti eu não minto, guri. Isso aí é só barulho.'],
+      h_alto: ['Hoje eu tô mais faceiro que guri de bombacha nova.', 'Tô rejuvenescendo, guri. Uns quarenta anos.'], h_baixo: ['Tô mais encolhido que tripa na brasa.', 'Não é meu dia. Vou jogar só com carta.']
+    },
+    zulmira: {
+      inicio: ['Aqui é bolicho de respeito. Deixa a faca na porta e o feijão na mesa.'],
+      truco: ['Truco. Tô mais ligada que rádio de preso.'], quero: ['Quero. E põe mais uma rodada.'], correu_truco: ['Tá mais caro que cavalo de corrida. Passo.', 'Minha mão tá mais vazia que bolicho em segunda-feira.'],
+      correu_envido: ['Mais por fora que cotovelo de caminhoneiro, esses meus pontos.'], ganhou_volta: ['Tô mais contente que mosca em tampa de xarope.', 'De grão em grão a Zulmira enche o papo.'],
+      perdeu_volta: ['Que dia. Mais azedo que mate de ontem.', 'Bah. Até o salame chorou.'], demora: ['Tu tá mais enrolado que namoro de cobra.', 'Desempaca, vivente!'],
+      tu_correu_truco: ['Saiu mais ligeiro que cavalo de carteiro.', 'Ficou mais quieto que guri cagado. Que houve?'], r_geral: ['Tu tá mais perdido que cebola em salada de frutas.', 'Bem capaz!'], r_provoca: ['Tu é mais chato que mosca em bolicho. E disso eu entendo.'],
+      susto: ['Me caiu os butiá do bolso, e olha que eu uso avental!', 'Mas bah! Quem deixou esse vivente entrar?', 'Que trago amargo, esse.', '*Puta que pariu, me caiu os butiá e o caixa.'],
+      blefe_pego: ['Vendi gato por lebre e tu pediu a nota.', 'Propaganda enganosa. Me processa.', 'Era vitrine. Estoque, nada.', '*Tentei te empurrar uma merda e tu conferiu.'],
+      blefe_deu: ['Vendi vento e tu pagou à vista.', 'Prateleira vazia, vivente. Tu comprou a embalagem.', 'Não tinha nada no balcão. Volte sempre!'],
+      blefe_envido: ['Cobrei sem ter o produto. Acontece.', 'O preço era de picanha, e a carne era de pescoço.'],
+      pegou_blefe: ['Cheque sem fundo eu conheço de longe.', 'Nota falsa, vivente? No meu balcão?', 'Quis pagar com botão. Aqui não.', '*Me vendeu merda embrulhada em papel de presente.'],
+      escapa: ['Pra freguês bom eu conto: não tem nada na prateleira.', 'Fica entre nós: esse truco é só vitrine.'],
+      h_alto: ['Caixa cheio, sorriso largo. Hoje eu tô impossível.', 'Movimento bom! Vou até abrir filial.'], h_baixo: ['O caixa tá negativo. Agora eu só vendo com garantia.', 'Vou recontar o estoque. E tuas cartas junto.']
+    },
+    nico: {
+      inicio: ['Tô mais faceiro que lambari de sanga! Coitado de ti!', 'Te prepara, que hoje vai dar cusco com sono!'],
+      truco: ['TRUCO! Segura o tranco, vivente!', 'Truco! E tô mais nervoso que potro com mosca no ouvido!'], quero: ['Quero! Se é pra se lascar, que seja de espora!', 'Quero! Me larga! Ninguém me segura!'],
+      correu_truco: ['Me fui! Mais ligeiro que cavalo de carteiro!', 'Tô fora! Mais liso que sabão em sanga!'], ganhou_volta: ['Ah, eu sou mais eu! Oigalê!', 'Mais faceiro que ganso novo em taipa de açude!'],
+      perdeu_volta: ['Mais perdido que cusco em procissão!', 'Mais feio que briga de foice no escuro!', '*Tô mais fodido que cusco em dia de foguete!'], demora: ['Tu tá mais parado que água de poço!', 'Desembucha, criatura de Deus!'],
+      tu_correu_truco: ['Correu que nem gato de água fria!', 'Abriu do pala! ABRIU DO PALA!'], r_geral: ['Oigalê! Não entendi, mas oigalê!', 'Tu tá mais por fora que surdo em bingo!'],
+      susto: ['ME CAIU OS BUTIÁ DO BOLSO! Todos! Tem um rolando ali!', 'BAH! BAH! Mas BAH!', 'Mas que tal? Mas QUE TAL?', '*PUTA QUE PARIU! Me caiu os butiá, o bolso e as calça!'],
+      blefe_pego: ['Tá, eu menti! Mas menti com convicção!', 'Eu grito desse tamanho pra tapar o buraco das cartas!', 'Era blefe! Sempre é blefe! Como é que tu descobriu?', 'Me pelei! Fui buscar lã e voltei tosquiado!', '*Me fodi, mas me fodi gritando!'],
+      blefe_deu: ['ERA MENTIRA! Era tudo mentira! Hahaha!', 'Eu tinha NADA! Nada! Um nada bem bonito!', 'Tu correu de um grito! De um GRITO!', '*Te ganhei com porra nenhuma na mão!'],
+      blefe_envido: ['Pontos? Que pontos? Eu tinha era garganta!', 'Cantei sem saber a música!'],
+      pegou_blefe: ['MENTIROSO! Adorei! Me ensina!', 'Olha só, um colega de profissão!', 'Blefe mais furado que bota de peão! E olha que eu sou do ramo!', '*Mentiu mal pra caralho! Vem pra minha escola!'],
+      escapa: ['Tu é tão gente boa que vou te contar: não tenho NADA!', 'Truco! É blefe! Ops. Esquece! Não esquece? Bah.'],
+      h_alto: ['Ninguém me segura! Nem eu!', 'Tô mais metido que piolho em costura!'], h_baixo: ['Perdido por um, perdido por mil! Agora eu grito dobrado!', 'Tô no fundo do poço! E vou cavar!']
+    },
+    bento: {
+      inicio: ['Abram cancha, que chegou o cantor!'], truco: ['Truco! Esse eu trouxe na garupa do verso.'], quero: ['Quero! Que baile sem peleia não tem graça.'],
+      correu_truco: ['Vou dançar noutra bailanta.', 'Sem par eu não danço, e aqui não tem nem par.'], ganhou_volta: ['Mais faceiro que gaiteiro em casamento!', 'Essa foi de tapar o salão de poeira!'],
+      perdeu_volta: ['Mais desafinado que bêbado tocando gaita.', 'Mais sem graça que dançar com a irmã em bailanta.'], demora: ['Tu tá mais comprido que milonga de bêbado.'],
+      tu_correu_truco: ['Pediu água no meio da chula!'], r_geral: ['Mas bah, tchê, que verso xucro.', 'Trilegal. Agora joga.'],
+      susto: ['Me caiu os butiá do bolso, e no meio do refrão!', 'Barbaridade! Rebentou a corda da viola!', 'Que tombo! Nem na chula eu caio assim.', '*Bah, caralho! Me caiu os butiá e o tom!'],
+      blefe_pego: ['Dublei. Fui pego no playback.', 'Era só introdução. Música, não tinha.', 'Rimei truco com maluco. Foi isso.', 'Fiz pose de solista e era coro.', '*Cantei de galo e saí de pinto, porra.'],
+      blefe_deu: ['Era tudo gogó. Obrigado, obrigado!', 'Te ganhei no gogó, sem uma nota na mão!', 'Improviso puro. Tu dançou.'],
+      blefe_envido: ['Prometi trinta e entreguei um verso.', 'Minha conta rima, mas não soma.'],
+      pegou_blefe: ['Desafinou no blefe! Eu ouvi daqui.', 'Playback! Esse truco era playback!', 'Bonita a pose. Faltou a música.', '*Blefe de merda, mas a interpretação foi linda.'],
+      escapa: ['Pra fã eu canto a verdade: tô sem nada.', 'Essa é dedicada a ti: é tudo gogó, meu bem.'],
+      h_alto: ['Tô afinado, tô bonito e tô ganhando!', 'Hoje até a gaita me aplaude!'], h_baixo: ['Acabou a inspiração. Vou tocar baixinho.', 'Coração partido, viola no saco.']
+    },
+    nena: {
+      inicio: ['Entra, meu filho, que tá um frio de renguear cusco.'], truco: ['Truco, meu guri. Bota um casaquinho antes.'], quero: ['A vó quer, meu anjo. Não tá morto quem peleia.'],
+      correu_truco: ['A vó vai ver se a cuca já assou.', 'Isso não é pra minha pressão.'], ganhou_volta: ['Quem não ouve a vó, ouve coitado.', 'Mais fácil que tirar cusco de cima do sofá.'],
+      perdeu_volta: ['Ai, que me deu até uma tontura.', 'Mais sem graça que sopa de hospital.'], demora: ['Tu tá mais atrapalhado que guri em dia de primeira comunhão.'],
+      tu_correu_truco: ['Ficou mais branco que coalhada, coitadinho.'], r_geral: ['Bem capaz, meu filho.', 'Te aquieta e come.'], r_provoca: ['Tu tá mais respondão que papagaio de bolicho.'],
+      susto: ['Ai, meu Deus, me caiu os butiá do bolso do avental!', 'Mas bah, guri! Quase que a vó vai a la cria!', 'Me acode, que me subiu a pressão!', '*Puta merda! A vó disse merda? Disse. Puta merda!'],
+      blefe_pego: ['A vó mentiu. Vou me confessar no domingo.', 'Tava sem os óculos, jurava que era um três.', 'Era só pra ver se tu tava prestando atenção.', 'Mentira de vó não conta, viu?', '*Fui mentir e me lasquei, puta merda. Dez ave-marias.'],
+      blefe_deu: ['A vó não tinha nada, bobinho. Come um bolinho.', 'Caiu na conversa da vó! Que nem teu avô.', 'Tinha nada, meu amor. Só carinho.'],
+      blefe_envido: ['A vó somou o número da casa junto.', 'Contei os netos em vez dos pontos.'],
+      pegou_blefe: ['Mentindo pra vó? O nariz já cresceu.', 'Eu criei sete. Conheço cara de mentira.', 'Que feio! Vai pro cantinho pensar.', '*Mentindo pra velha com essa mão de bosta? Que vergonha.'],
+      escapa: ['Vem cá, que a vó te conta: não tenho nadinha.', 'A vó não consegue mentir pra ti. Isso é blefe, meu amor.'],
+      h_alto: ['A vó tá mais faceira que pinto no lixo!', 'Hoje tem cuca pra todo mundo!'], h_baixo: ['Vocês não têm pena de uma velha? Pois agora eu também não.', 'Chega de ser boazinha.']
+    },
+    lauro: {
+      inicio: ['Buenas. Luz baixa. Voz também.'], truco: ['Truco. Bem capaz que tu queira.'], quero: ['Quero. Lo que venga.'], correu_truco: ['Me fui.', 'Guincho na estrada. Volto outra hora.'],
+      ganhou_volta: ['Mais quieto que água de poço. E mais fundo.'], perdeu_volta: ['Barbaridade.', 'Furou o pneu. Só isso.'], demora: ['Mais devagar que fila da aduana.'],
+      tu_correu_truco: ['Largou a carga e fugiu a pé.'], r_geral: ['Bah.', 'Capaz.'],
+      susto: ['Me caiu os butiá.', 'Bah.', 'Não estava no manifesto.', '*Carajo. Me caiu os butiá do bolso falso.'],
+      blefe_pego: ['Fundo falso. Tu achou.', 'Documento frio. Admito.', 'Caixa vazia. Acontece.', '*Me pegaram, porra. Quero meu advogado.'],
+      blefe_deu: ['A caixa tava vazia.', 'Nunca teve carga.', 'Passei nada, e tu pagou frete.'],
+      blefe_envido: ['Declarei o que não tinha.', 'Peso errado na nota.'],
+      pegou_blefe: ['Amador.', 'Conheço documento falso. Eu faço.', 'Tua mão tremeu na barreira.', '*Blefe de merda. Sem ofensa.'],
+      escapa: ['Vou te dever essa: a caixa tá vazia.', 'Só pra ti. Não tem nada.'],
+      h_alto: ['Hoje a fronteira tá aberta.', 'Bons ventos.'], h_baixo: ['Tô perdendo dinheiro. Não gosto.', 'Vou conferir tudo duas vezes.']
+    }
+  };
+  for (const r in MAIS) for (const k in MAIS[r]) FALAS[r][k] = [...(FALAS[r][k] || []), ...MAIS[r][k]];
+
   /* o que o parceiro solta, qualquer um deles */
   const PARCERIA = {
     p_boa: ['Isso, parceir[o|a]!', 'Bah, que mão!', 'Assim eu até descanso.', 'Tu e eu contra o mundo!', '*Boa, caralho!', '*Que jogada do cacete!'],
     p_ruim: ['Deixa comigo a próxima.', 'Calma, que eu tenho plano.', 'Tu viu o meu sinal?', 'A gente busca.', '*Puta merda, parceir[o|a]!'],
     p_volta: ['Dá cá um abraço!', 'Feijão nosso!', 'Essa dupla vai longe.', '*Chupa, que é nossa, porra!'],
+    /* tu blefou e te pegaram | ele blefou e pegaram ele | o blefe dele colou */
+    p_blefe: ['Valeu a intenção, parceir[o|a].', 'Eu quase acreditei em ti!', 'Blefou bonito. Pena as cartas.', 'Me avisa antes, que eu faço cara de rico!', '*Que blefe do caralho! Deu errado, mas que blefe!'],
+    p_pego: ['Foi mal, parceir[o|a]. Me empolguei.', 'Desculpa! Me caiu os butiá do bolso.', 'Era pra assustar. Assustou só a nós.', 'Não me olha assim, que eu sei.', '*Fiz merda, parceir[o|a]. Eu sei.'],
+    p_deu: ['Viu? Eu não tinha nada!', 'Aprende comigo: cara feia vale carta.', 'Shhh. Finge que eu tinha.', '*Não tinha porra nenhuma, parceir[o|a]!'],
     p_xinga: ['Tô do teu lado, criatura!', 'Xinga pra lá, não pra cá!', '*Mira nos outros, porra!'],
     p_elogio: ['Fala isso pros de lá ouvirem.', 'Só jogo bem contigo.'],
     p_geral: ['Fala baixo, que eles escutam.', 'Disfarça e joga.', 'Entendi. Acho.']
@@ -241,6 +333,7 @@ const Prosa = (() => {
 
   const RECADOS = [
     ['Palavrão', 1, ['Puta que pariu!', 'Vai tomar no cu!', 'Joga logo, caralho!', 'Filh[o|a] da puta!', 'Vai se foder!', 'Que carta de merda!', 'Tu é cag[ão|ona], porra!', 'Baralho do caralho!', 'Engole essa, arrombad[o|a]!', 'Larg[o|a] pra caralho!', 'Guampud[o|a]!', 'Vai à merda!']],
+    ['Bem gaudério', 0, ['Me caiu os butiá do bolso!', 'Mas que barbaridade!', 'Te aquieta, guaipeca!', 'Tá mais perdido que cusco em procissão!', 'Não tá morto quem peleia!', 'Bem capaz!', 'Tô mais firme que palanque em banhado!', 'Abriu do pala!', 'Tu é mais grosso que dedo destroncado!']],
     ['Provocar', 0, ['Isso aí é blefe!', 'Corre, que é teu esporte!', 'Tá com medo, tchê?', 'Paga pra ver!', 'Meu cusco joga melhor.', 'Tô com as duas mais altas.', 'Pede água!', 'Vai chorar no mate?']],
     ['Reclamar', 0, ['Que sorte é essa?', 'Só vem carta podre!', 'Essas cartas tão marcadas!', 'Ladr[ão|a]!', 'Embaralha direito isso!']],
     ['Na boa', 0, ['Buenas!', 'Bem jogado!', 'Tu joga muito!', 'Bah, essa doeu.', 'Te respeito, tchê.', 'Desculpa, foi mal.', 'kkkkkk']]
@@ -269,15 +362,17 @@ const Prosa = (() => {
   ];
   const limpo = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   /* xingar a jogada pode; atacar o que a pessoa é, ou mandar se matar, não entra na mesa */
-  const BARRADO = /macac[oa]|criou?l[oa]|viad|veado|\bbich(a|ona)\b|baitol|sapatao|travec|retardad|mongol(oid|\b)|(se|te) mat[ae]\b/;
+  const BARRADO = /macac[oa]|criou?l[oa]|\bviad|\bveado|\bbich(a|ona)\b|baitol|sapatao|travec|retardad|mongol(oid|\b)|(se|te) mat[ae]\b/;
   const SERIO = /me matar|suicid|(quero|queria|vou) morrer|tirar a minha vida|acabar com a minha vida/;
   /* mede o recado: bom ou ruim, leve ou pesado, e se mexe com o brio */
   const PESADO = /filh[oa] da puta|\bfdp\b|toma\w* (no|na|nesse)( teu| seu| meio do)? ?cu|\bvtnc\b|\bvsf\b|(vai|va|pode) (se|te) fod|\b(se|te) fode|te foder|que te pariu|arrombad|desgrac|\btua mae\b|\bsua mae\b|lixo|verme/;
   const MEDIO = /ladr|trapac|roub|corn[oa]|guampud|cagao|cagona|otari|babaca|imbecil|idiota|burr[oa]|merda (pra|para) (ti|tu|voce)|vai a merda|a merda|vai cagar|nao (joga|sabe|presta|vale)|joga (mal|nada)|ruim|velh[oa] (chat|gaga|burr)/;
-  const LEVE = /puta|caralh|porra|merda|bosta|cacete|\bcu\b|fod|sorte|podre|marcad|blefe|blefa|mentir|surra|cusco|chor/;
-  const BRIO = /medo|corre|froux|arreg|pede agua|duvido|paga pra ver|cagao|cagona|cusco|chorar|tem coragem/;
+  const LEVE = /guaipeca|dedo destroncado|mais perdid|puta|caralh|porra|merda|bosta|cacete|\bcu\b|fod|sorte|podre|marcad|blefe|blefa|mentir|surra|cusco|chor/;
+  const BRIO = /medo|corre|froux|arreg|pede agua|duvido|paga pra ver|cagao|cagona|cusco|chorar|tem coragem|abriu do pala|te aquieta/;
   const OTIMO = /craque|\bfera\b|genio|mestre|admir|respeito|ador|\bamo\b|querid|lind[oa]|maravilh|\b(o|a) melhor\b|joga muito|gente boa|gente fina/, BOM = /bem jogad|boa jogad|\bboa\b|parabens|mandou bem|obrigad|valeu|essa doeu|gostei|abraco|\bmate\b.*\?|^(oi|ola|opa|buenas|bom dia|boa tarde|boa noite)\b/, PERDAO = /desculp|perdao|foi mal|me perdoa/;
-  function tom(texto) {
+  /* tipo: do que se trata; cada um tem o seu ponto fraco (humor.js) */
+  function tom(texto) { const m = mede(texto), t = limpo(texto); return { ...m, tipo: m.v < 0 ? (TIPOS.find(([, r]) => r.test(t)) || ['r_provoca'])[0] : '' }; }
+  function mede(texto) {
     const t = limpo(texto), brio = BRIO.test(t);
     if (PESADO.test(t)) return { v: -1, peso: 3, brio };
     if (MEDIO.test(t)) return { v: -1, peso: 2, brio };

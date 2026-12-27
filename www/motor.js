@@ -383,6 +383,8 @@ const Motor = (() => {
     };
   }
 
+  /* sem = true quando o canto saiu sem carta pra bancar; só quem pensou sabe disso */
+  const canta = (t, chance) => ({ t, sem: chance < .4 });
   /* perfil: blefe 0..1, prudencia 0..1, amostras; impeto e erro vêm do humor (0 = normal) */
   function pensar(v, perfil, rng = Math.random) {
     const { p } = v, eu = time(p), pode = t => v.acoes.some(a => a.t === t), imp = perfil.impeto || 0;
@@ -407,7 +409,7 @@ const Motor = (() => {
       if (nega >= faltaDele) return { t: pode('falta') ? 'falta' : 'quero' };
       if (q > 0.78 && pode('falta') && acaso(0.35)) return { t: 'falta' };
       if (q > 0.62 && pode('real') && acaso(0.7)) return { t: 'real' };
-      if (pode('real') && acaso(perfil.blefe * 0.12)) return { t: 'real' };
+      if (pode('real') && acaso(perfil.blefe * 0.12)) return canta('real', q);
       return { t: q > (1 - nega / vale) / 2 + 0.05 ? 'quero' : 'naoquero' };
     }
 
@@ -417,8 +419,8 @@ const Motor = (() => {
       if (faltaDele <= 2 && q > 0.4 && acaso(0.7)) return { t: 'falta' };
       if (q > 0.93 && acaso(0.25)) return { t: 'falta' };
       if (q > 0.8 && acaso(0.45)) return { t: 'real' };
-      if (q > 0.55 + 0.1 * perfil.prudencia - 0.1 * imp && acaso(0.8 + 0.3 * Math.min(0, imp))) return { t: 'envido' };
-      if (acaso(perfil.blefe * 0.16 / turma)) return { t: acaso(0.25) ? 'real' : 'envido' };
+      if (q > 0.55 + 0.1 * perfil.prudencia - 0.1 * imp && acaso(Math.max(0.3, 0.8 + 0.3 * Math.min(0, imp)))) return canta('envido', q);
+      if (acaso(perfil.blefe * 0.16 / turma)) return canta(acaso(0.25) ? 'real' : 'envido', q);
     }
 
     /* resposta a truco */
@@ -426,8 +428,8 @@ const Motor = (() => {
       const L = v.nivel, c = ct.volta(), q = c - 0.06 - 0.1 * perfil.prudencia + 0.17 * imp;
       if (L >= faltaDele) return { t: pode('truco') ? 'truco' : 'quero' };
       if (pode('truco') && v.pend.para < faltaMeu) {
-        if (q > 0.72 && acaso(0.75)) return { t: 'truco' };
-        if (c > 0.02 && acaso(perfil.blefe * 0.12)) return { t: 'truco' };
+        if (q > 0.72 && acaso(0.75)) return canta('truco', c);
+        if (c > 0.02 && acaso(perfil.blefe * 0.12)) return canta('truco', c);
       }
       return { t: q > (1 - L / (L + 1)) / 2 + 0.04 ? 'quero' : 'naoquero' };
     }
@@ -437,8 +439,8 @@ const Motor = (() => {
     const topo = Math.max(...opcoes.map(x => x.q));
     if (pode('truco') && v.nivel < faltaMeu) {
       const cedo = (v.mesa.length === 1 ? 0.45 : 0.85) / Math.sqrt(turma);
-      if (topo > 0.64 + 0.08 * perfil.prudencia - 0.13 * imp && acaso(cedo * (1 + 0.5 * imp))) return { t: 'truco' };
-      if (topo < 0.4 && acaso(perfil.blefe * (v.mesa.length === 1 ? 0.1 : 0.3) / turma)) return { t: 'truco' };
+      if (topo > 0.64 + 0.08 * perfil.prudencia - 0.13 * imp && acaso(cedo * Math.max(0.3, 1 + 0.5 * imp))) return canta('truco', topo);
+      if (topo < 0.4 && acaso(perfil.blefe * (v.mesa.length === 1 ? 0.1 : 0.3) / turma)) return canta('truco', topo);
     }
     if (pode('baralho') && topo === 0 && v.mesa.length === 3 && v.nivel < faltaDele && acaso(0.6)) return { t: 'baralho' };
     if (acaso(perfil.erro || 0)) return { t: 'carta', i: Math.floor(rng() * opcoes.length) };

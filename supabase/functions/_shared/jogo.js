@@ -385,6 +385,8 @@ const Motor = (() => {
     };
   }
 
+  /* sem = true quando o canto saiu sem carta pra bancar; só quem pensou sabe disso */
+  const canta = (t, chance) => ({ t, sem: chance < .4 });
   /* perfil: blefe 0..1, prudencia 0..1, amostras; impeto e erro vêm do humor (0 = normal) */
   function pensar(v, perfil, rng = Math.random) {
     const { p } = v, eu = time(p), pode = t => v.acoes.some(a => a.t === t), imp = perfil.impeto || 0;
@@ -409,7 +411,7 @@ const Motor = (() => {
       if (nega >= faltaDele) return { t: pode('falta') ? 'falta' : 'quero' };
       if (q > 0.78 && pode('falta') && acaso(0.35)) return { t: 'falta' };
       if (q > 0.62 && pode('real') && acaso(0.7)) return { t: 'real' };
-      if (pode('real') && acaso(perfil.blefe * 0.12)) return { t: 'real' };
+      if (pode('real') && acaso(perfil.blefe * 0.12)) return canta('real', q);
       return { t: q > (1 - nega / vale) / 2 + 0.05 ? 'quero' : 'naoquero' };
     }
 
@@ -419,8 +421,8 @@ const Motor = (() => {
       if (faltaDele <= 2 && q > 0.4 && acaso(0.7)) return { t: 'falta' };
       if (q > 0.93 && acaso(0.25)) return { t: 'falta' };
       if (q > 0.8 && acaso(0.45)) return { t: 'real' };
-      if (q > 0.55 + 0.1 * perfil.prudencia - 0.1 * imp && acaso(0.8 + 0.3 * Math.min(0, imp))) return { t: 'envido' };
-      if (acaso(perfil.blefe * 0.16 / turma)) return { t: acaso(0.25) ? 'real' : 'envido' };
+      if (q > 0.55 + 0.1 * perfil.prudencia - 0.1 * imp && acaso(Math.max(0.3, 0.8 + 0.3 * Math.min(0, imp)))) return canta('envido', q);
+      if (acaso(perfil.blefe * 0.16 / turma)) return canta(acaso(0.25) ? 'real' : 'envido', q);
     }
 
     /* resposta a truco */
@@ -428,8 +430,8 @@ const Motor = (() => {
       const L = v.nivel, c = ct.volta(), q = c - 0.06 - 0.1 * perfil.prudencia + 0.17 * imp;
       if (L >= faltaDele) return { t: pode('truco') ? 'truco' : 'quero' };
       if (pode('truco') && v.pend.para < faltaMeu) {
-        if (q > 0.72 && acaso(0.75)) return { t: 'truco' };
-        if (c > 0.02 && acaso(perfil.blefe * 0.12)) return { t: 'truco' };
+        if (q > 0.72 && acaso(0.75)) return canta('truco', c);
+        if (c > 0.02 && acaso(perfil.blefe * 0.12)) return canta('truco', c);
       }
       return { t: q > (1 - L / (L + 1)) / 2 + 0.04 ? 'quero' : 'naoquero' };
     }
@@ -439,8 +441,8 @@ const Motor = (() => {
     const topo = Math.max(...opcoes.map(x => x.q));
     if (pode('truco') && v.nivel < faltaMeu) {
       const cedo = (v.mesa.length === 1 ? 0.45 : 0.85) / Math.sqrt(turma);
-      if (topo > 0.64 + 0.08 * perfil.prudencia - 0.13 * imp && acaso(cedo * (1 + 0.5 * imp))) return { t: 'truco' };
-      if (topo < 0.4 && acaso(perfil.blefe * (v.mesa.length === 1 ? 0.1 : 0.3) / turma)) return { t: 'truco' };
+      if (topo > 0.64 + 0.08 * perfil.prudencia - 0.13 * imp && acaso(cedo * Math.max(0.3, 1 + 0.5 * imp))) return canta('truco', topo);
+      if (topo < 0.4 && acaso(perfil.blefe * (v.mesa.length === 1 ? 0.1 : 0.3) / turma)) return canta('truco', topo);
     }
     if (pode('baralho') && topo === 0 && v.mesa.length === 3 && v.nivel < faltaDele && acaso(0.6)) return { t: 'baralho' };
     if (acaso(perfil.erro || 0)) return { t: 'carta', i: Math.floor(rng() * opcoes.length) };
@@ -462,46 +464,73 @@ const Motor = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = Motor;
 
-/* Humor do adversário: o que tu fala muda como ele joga.
-   raiva sobe com ofensa, mimo com elogio, brio com provocação. Tudo esfria a cada volta. */
+/* Humor de quem é do computador. Muda com o que tu fala e com o que acontece na mesa, e muda como ele joga.
+   raiva, mimo e brio vêm da conversa; moral (-1 no chão, +1 nas nuvens) vem do jogo.
+   Cada um sente, guarda e reage do seu jeito: é aqui que mora o temperamento. */
 const Humor = (() => {
   const lim = (x, a, b) => Math.max(a, Math.min(b, x));
+  /* pavio: quanto esquenta com ofensa | coracao: quanto amolece com elogio | orgulho: quanto a provocação pega
+     guarda: quanto sobra de uma mão pra outra | gosto: assunto que pega mais, ou que ele até acha graça (negativo)
+     perde, ganha, pego: o que sente ao levar uma volta, ganhar uma e ser pego no blefe
+     solta: chance de entregar o próprio blefe quando tá derretido | conta: chance de se gabar de um blefe que colou */
   const JEITO = {
-    amancio: { pavio: .6, coracao: 1, raiva: ['Cismado', 'Fervendo'], mimo: ['De boa', 'Amolecido'], brio: 'Mordido' },
-    zulmira: { pavio: .9, coracao: 1, raiva: ['Azeda', 'Gelada'], mimo: ['De boa', 'Amolecida'], brio: 'Mordida' },
-    nico: { pavio: 1.35, coracao: 1.2, raiva: ['Esquentado', 'Fervendo'], mimo: ['Faceiro', 'Se achando'], brio: 'Mordido' },
-    bento: { pavio: .8, coracao: 1.1, raiva: ['Desafinado', 'Possesso'], mimo: ['Faceiro', 'Derretido'], brio: 'Mordido' },
-    nena: { pavio: .7, coracao: 1.3, raiva: ['Braba', 'De chinelo na mão'], mimo: ['Coruja', 'Derretida'], brio: 'Mordida' },
-    lauro: { pavio: .75, coracao: .7, raiva: ['Encarando', 'Perigoso'], mimo: ['Quase riu', 'Amigável'], brio: 'Cutucado' }
+    amancio: { pavio: .55, coracao: 1, orgulho: .5, guarda: .82, gosto: { r_mae: 1.8, r_palavrao: 1.3 }, perde: { moral: -.12 }, ganha: { moral: .14 }, pego: { moral: -.5, mimo: -.2 }, solta: .35, conta: .6,
+      raiva: ['Cismado', 'Fervendo'], mimo: ['De boa', 'Amolecido'], brio: 'Mordido', moral: ['Encolhido', 'Rejuvenescido'] },
+    zulmira: { pavio: .85, coracao: .9, orgulho: .5, guarda: .75, gosto: { r_ladrao: 1.9, r_sorte: 1.4 }, perde: { moral: -.16, raiva: .04 }, ganha: { moral: .15 }, pego: { raiva: .22, moral: -.15 }, solta: .15, conta: .55,
+      raiva: ['Azeda', 'Gelada'], mimo: ['De boa', 'Amolecida'], brio: 'Mordida', moral: ['Recontando', 'Lucrando'] },
+    nico: { pavio: 1.5, coracao: 1.25, orgulho: 1.5, guarda: .42, gosto: { r_palavrao: 1, r_medo: 1.5, r_provoca: 1.3 }, perde: { moral: -.28, raiva: .1 }, ganha: { moral: .36 }, pego: { mimo: .15, moral: -.1 }, solta: .65, conta: 1,
+      raiva: ['Esquentado', 'Fervendo'], mimo: ['Faceiro', 'Se achando'], brio: 'Mordido', moral: ['Desesperado', 'Impossível'] },
+    bento: { pavio: .75, coracao: 1.45, orgulho: .9, guarda: .62, gosto: { r_provoca: 1.6 }, perde: { moral: -.3 }, ganha: { moral: .27 }, pego: { moral: -.35 }, solta: .5, conta: .85,
+      raiva: ['Desafinado', 'Possesso'], mimo: ['Corado', 'Derretido'], brio: 'Mordido', moral: ['Sem inspiração', 'Inspirado'] },
+    nena: { pavio: .7, coracao: 1.5, orgulho: .6, guarda: .55, gosto: { r_palavrao: 1.9, r_mae: .3 }, perde: { moral: -.2, raiva: .08 }, ganha: { moral: .16, mimo: .05 }, pego: { raiva: .16 }, solta: .55, conta: .8,
+      raiva: ['Braba', 'De chinelo na mão'], mimo: ['Coruja', 'Derretida'], brio: 'Mordida', moral: ['Sem pena', 'Faceira'] },
+    lauro: { pavio: .4, coracao: .5, orgulho: .35, guarda: .93, gosto: { r_ladrao: 1.7, r_mae: 2.2 }, perde: { moral: -.08, raiva: .05 }, ganha: { moral: .08 }, pego: { raiva: .3, brio: .3 }, solta: .08, conta: .3,
+      raiva: ['Encarando', 'Perigoso'], mimo: ['Quase riu', 'Amigável'], brio: 'Cutucado', moral: ['Conferindo', 'Tranquilo'] }
   };
-  const novo = () => ({ raiva: 0, mimo: 0, brio: 0, ditos: [] });
+  /* O que cada sentimento faz com o jogo dele.
+     impeto: topa e pede mais (negativo: corre mais) | blefe | prudencia | erro: larga carta sem pensar | conta: calcula mais fundo */
+  const MEXE = {
+    amancio: { raiva: { impeto: 1.4, blefe: .7, prudencia: -.7, erro: .08 }, mimo: { impeto: -1.3, blefe: -.1 }, brio: { impeto: .7 }, alto: { impeto: .5, prudencia: -.4, blefe: .25 }, baixo: { impeto: -.8, prudencia: .15, blefe: -.15 } },
+    zulmira: { raiva: { impeto: .15, blefe: -.2, prudencia: -.35, conta: 2.2 }, mimo: { impeto: -1.2, blefe: -.4, erro: .06 }, brio: { impeto: .4 }, alto: { impeto: .3, blefe: .4 }, baixo: { impeto: -.3, prudencia: .25, conta: 1 } },
+    nico: { raiva: { impeto: 2, blefe: 1.6, erro: .35 }, mimo: { impeto: .9, blefe: .9, erro: .14 }, brio: { impeto: 1.2, blefe: .5 }, alto: { impeto: .9, blefe: .8, erro: .08 }, baixo: { impeto: .6, blefe: 1.4, erro: .1 } },
+    bento: { raiva: { impeto: .9, blefe: .5, erro: .2 }, mimo: { impeto: .3, blefe: .7, erro: .14 }, brio: { impeto: .9, blefe: .5 }, alto: { impeto: .7, blefe: .8 }, baixo: { impeto: -1.1, blefe: -.6, erro: .08 } },
+    nena: { raiva: { impeto: 1.2, blefe: .7, prudencia: -.5 }, mimo: { impeto: -1.1, prudencia: .3, erro: .16 }, brio: { impeto: .6 }, alto: { impeto: .3, blefe: .5 }, baixo: { impeto: .8, blefe: .3, prudencia: -.3 } },
+    lauro: { raiva: { impeto: .3, blefe: .25, prudencia: -.3, conta: 1.4 }, mimo: { impeto: -.6, blefe: -.3 }, brio: { impeto: .4 }, alto: { impeto: .15 }, baixo: { prudencia: .2, conta: .8 } }
+  };
+  const novo = () => ({ raiva: 0, mimo: 0, brio: 0, moral: 0, ditos: [] });
 
-  /* tom: {v: -1 ruim, 0 neutro, 1 bom; peso: 1 leve, 2 médio, 3 pesado; brio} */
+  /* tom: {v: -1 ruim, 0 neutro, 1 bom; peso: 1 leve, 2 médio, 3 pesado; brio; tipo} */
   function sente(h, rival, tom, texto = '') {
     const j = JEITO[rival], gasto = (h.ditos.includes(texto) ? .3 : 1) * (h.ditos.length >= 3 ? .5 : 1), antes = nivel(h);
     h.ditos.push(texto);
-    if (tom.v < 0) { const d = [0, .16, .34, .55][tom.peso] * j.pavio * gasto; h.mimo = lim(h.mimo - d * 1.2, 0, 1); h.raiva = lim(h.raiva + d, 0, 1); }
+    if (tom.v < 0) { const d = [0, .16, .34, .55][tom.peso] * j.pavio * (j.gosto[tom.tipo] ?? 1) * gasto; h.mimo = lim(h.mimo - d * 1.2, 0, 1); h.raiva = lim(h.raiva + d, 0, 1); }
     if (tom.v > 0) { const d = [0, .24, .42, .5][tom.peso] * j.coracao * gasto, sobra = Math.max(0, d - h.raiva); h.raiva = lim(h.raiva - d * 1.1, 0, 1); h.mimo = lim(h.mimo + sobra, 0, 1); }
-    if (tom.brio) h.brio = lim(h.brio + .5 * gasto, 0, 1);
-    const agora = nivel(h);
-    return agora !== antes && agora.endsWith('2') ? agora.slice(0, -1) : '';      // 'raiva' ou 'mimo' quando transborda
+    if (tom.brio) h.brio = lim(h.brio + .55 * j.orgulho * gasto, 0, 1);
+    return virada(antes, nivel(h));
   }
-  const esfria = h => { h.raiva *= .65; h.mimo *= .65; h.brio *= .3; h.ditos = []; };
-  const nivel = h => (h.raiva >= .62 ? 'raiva2' : h.mimo >= .62 ? 'mimo2' : h.raiva >= .26 && h.raiva >= h.mimo ? 'raiva1' : h.mimo >= .22 ? 'mimo1' : h.brio >= .4 ? 'brio' : '');
-  function rotulo(h, rival) { const n = nivel(h); if (!n) return null; const j = JEITO[rival]; return n === 'brio' ? { cor: 'brio', nome: j.brio } : { cor: n.slice(0, -1), nome: j[n.slice(0, -1)][+n.at(-1) - 1] }; }
-
-  /* impeto > 0 topa e pede mais; < 0 corre mais. erro = chance de largar carta sem pensar */
+  /* o que aconteceu na mesa: 'ganha', 'perde' ou 'pego'; peso vai com os tentos em jogo */
+  function vive(h, rival, que, peso = 1) {
+    const x = JEITO[rival][que], antes = nivel(h), f = Math.min(2, .6 + .4 * peso); h.moral ??= 0;
+    if (x.moral) h.moral = lim(h.moral + x.moral * f * (h.moral * x.moral < 0 ? 1.5 : 1), -1, 1);
+    for (const k of ['raiva', 'mimo', 'brio']) if (x[k]) h[k] = lim(h[k] + x[k] * f, 0, 1);
+    return virada(antes, nivel(h));
+  }
+  /* avisa quando transborda: 'raiva', 'mimo', 'alto' ou 'baixo' */
+  const virada = (a, b) => (a !== b && /2$|^alto$|^baixo$/.test(b) ? b.replace('2', '') : '');
+  const esfria = (h, rival) => { const g = JEITO[rival].guarda; h.raiva *= g; h.mimo *= g; h.brio *= g * .45; h.moral = (h.moral || 0) * (.6 + g * .4); h.ditos = []; };
+  const nivel = h => (h.raiva >= .62 ? 'raiva2' : h.mimo >= .62 ? 'mimo2' : h.raiva >= .26 && h.raiva >= h.mimo ? 'raiva1' : h.moral <= -.5 ? 'baixo' : h.moral >= .5 ? 'alto' : h.mimo >= .22 ? 'mimo1' : h.brio >= .3 ? 'brio' : '');
+  function rotulo(h, rival) {
+    const n = nivel(h), j = JEITO[rival]; if (!n) return null;
+    return n === 'brio' ? { cor: n, nome: j.brio } : n === 'alto' || n === 'baixo' ? { cor: n, nome: j.moral[+(n === 'alto')] } : { cor: n.slice(0, -1), nome: j[n.slice(0, -1)][+n.at(-1) - 1] };
+  }
   function perfil(base, h, rival) {
-    const { raiva: r, mimo: m, brio: b } = h, q = { ...base };
-    if (rival === 'amancio') { q.impeto = .95 * r - .9 * m + .5 * b; q.blefe += .5 * r; q.prudencia -= .5 * r; q.erro = .06 * r; }
-    else if (rival === 'zulmira') { q.impeto = .15 * r - .95 * m + .35 * b; q.blefe -= .1 * r + .25 * m; q.prudencia -= .35 * r; q.amostras = Math.round(base.amostras * (1 + 1.5 * r)); q.erro = 0; }
-    else if (rival === 'lauro') { q.impeto = .55 * r - .6 * m + .5 * b; q.blefe += .3 * r; q.prudencia -= .4 * r; q.erro = 0; }
-    else if (rival === 'nena') { q.impeto = .8 * r - .5 * m + .4 * b; q.blefe += .4 * r; q.prudencia += .2 * m - .4 * r; q.erro = .1 * r + .08 * m; }
-    else { q.impeto = 1.15 * r + .45 * m + .7 * b; q.blefe += 1.1 * r + .7 * m; q.erro = .35 * r + .1 * m; }
-    q.impeto = lim(q.impeto, -1, 1.4); q.blefe = Math.max(0, q.blefe); q.prudencia = lim(q.prudencia, 0, 1);
+    const q = { ...base, impeto: 0, erro: 0 }, m = h.moral || 0, quanto = { raiva: h.raiva, mimo: h.mimo, brio: h.brio, alto: Math.max(0, m), baixo: Math.max(0, -m) }; let fundo = 1;
+    for (const k in quanto) for (const [x, w] of Object.entries(MEXE[rival][k])) if (x === 'conta') fundo += w * quanto[k]; else q[x] += w * quanto[k];
+    q.amostras = Math.round(base.amostras * fundo); q.impeto = lim(q.impeto, -1.6, 2.2); q.blefe = lim(q.blefe, 0, 3); q.prudencia = lim(q.prudencia, 0, 1.2); q.erro = lim(q.erro, 0, .45);
     return q;
   }
-  return { novo, sente, esfria, rotulo, perfil };
+  const derretido = h => h.mimo >= .62 && h.raiva < .62;
+  return { novo, sente, vive, esfria, rotulo, perfil, derretido, JEITO };
 })();
 if (typeof module !== 'undefined') module.exports = Humor;
 
@@ -539,7 +568,7 @@ const Prosa = (() => {
       h_raiva: ['Agora tu me acordou, guri.', 'Chega. Vou jogar que nem em 74.', '*Agora fodeu. Tu cutucou o velho errado.'],
       h_mimo: ['Assim tu me amolece, guri.', 'Vou até pegar leve. Não conta pra ninguém.'],
       r_desculpa: ['Tá perdoado. O tento eu não devolvo.', 'Passou, passou. Dá carta.'],
-      ganhou: ['Cabelo branco não é enfeite. Boa noite.', 'Leva um mate pro caminho, que é longo.', '*Perdeu pra um velho, caralho. Conta isso em casa.'],
+      ganhou: ['Experiência é isso aí. Boa noite.', 'Leva um mate pro caminho, que é longo.', '*Perdeu pra um velho, caralho. Conta isso em casa.'],
       perdeu: ['Bem jogado, guri. Dói, mas é verdade.', '*Puta que pariu. Me passa a bengala.', 'Hoje foi teu dia. O meu foi em 1974.'],
       r_palavrao: ['Tua boca é suja, mas tuas cartas são piores.', 'Isso é jeito de falar com quem tá te ganhando?', '*Vai tu, que eu já fui e não gostei.', '*Xinga mais alto, porra, que esse ouvido não presta.', '*Vai te foder, guri. Com todo o respeito.'],
       r_provoca: ['Cusco que late não segura carta.', 'Fala menos e joga mais.', 'Já ouvi pior de gente melhor.'],
@@ -661,7 +690,7 @@ const Prosa = (() => {
       parda: ['Dueto!', 'Empatou que nem par de botas.'],
       ganhou_volta: ['E o povo pede mais!', 'Rima rica, tento no bolso.', '*É disso que o povo gosta, porra!'],
       perdeu_volta: ['Verso manco. Acontece.', 'O gaiteiro me distraiu.', '*Caralho, que nota errada!'],
-      ganhou_flor: ['Meu buquê é maior.'], perdeu_flor: ['Murchou a minha.', '*Leva a flor e a porra do vaso.'],
+      ganhou_flor: ['Meu buquê é maior.'], perdeu_flor: ['Meu buquê virou palha.', '*Leva a flor e a porra do vaso.'],
       demora: ['Dá tempo de eu compor um disco?', 'A gaita já cansou de esperar.', '*Joga, caralho, que o baile acaba!'],
       estourou: ['Acabou a música!', 'Perdeu a entrada!'],
       h_raiva: ['Agora a payada é séria.', '*Tu mexeu com o cantor errado, porra.'], h_mimo: ['Assim eu gravo um disco pra ti.', 'Continua, que eu faço a segunda voz.'],
@@ -736,11 +765,103 @@ const Prosa = (() => {
     }
   };
 
+  /* Ditados do Rio Grande e as graças do blefe, cada um no seu jeito. Entram junto com as frases de cima.
+     susto: levou um revés grande | blefe_pego: blefou e apanhou | blefe_deu: blefou e colou | blefe_envido: cantou sem ponto e quiseram
+     pegou_blefe: o outro lado blefou e apanhou | escapa: tá tão faceiro que entrega o próprio blefe | h_alto e h_baixo: moral lá em cima ou no chão */
+  const MAIS = {
+    amancio: {
+      inicio: ['Te aprochega, vivente. O mate tá pronto e a surra também.', 'Não tá morto quem peleia. Mas tu vai cansar.'],
+      truco: ['Tô mais firme que palanque em banhado.', 'Agora a cobra vai fumar palheiro.'], quero: ['Mais firme que prego em polenta, mas quero.', 'Quero. Não tá morto quem peleia.'],
+      correu_truco: ['Vou sair de fininho, que nem guri que quebrou o vaso.', 'Isso aí é mais difícil que nadar de poncho.'], correu_envido: ['Minha mão tá mais curta que coice de porco.'],
+      ganhou_volta: ['Quietinho que nem água de poço, e levei.', 'Boi lerdo bebe água suja, guri.'], perdeu_volta: ['Me fui a la cria.', 'Mais sofrido que joelho de freira em Semana Santa.'],
+      demora: ['Tu é mais devagar que enterro de viúva rica.', 'Te decide, que o minuano não espera.'], tu_correu_truco: ['Te assustou que nem véia em canoa.'],
+      perdeu: ['Me caiu os butiá do bolso. E eram os últimos.'], r_geral: ['Bobagem é espirrar na farofa. Joga.', 'Capaz!'], r_provoca: ['Tu é mais grosso que dedo destroncado.', 'Te aquieta, guaipeca.'],
+      susto: ['Bah, me caiu os butiá do bolso!', 'Mas que barbaridade, tchê!', 'Essa foi de renguear cusco.', '*Puta merda, me caiu os butiá e a guaiaca junto.'],
+      blefe_pego: ['Viu? Por isso que eu não minto. Não tenho prática.', 'Uma mentira por ano, e tu me pega.', 'Fui mentir depois de velho. Bem feito.', 'Mentira tem perna curta, e a minha ainda manca.', '*Fui blefar e me caguei nas bombachas.'],
+      blefe_deu: ['Eu não tinha nada. Setenta anos de cara séria servem pra isso.', 'Tu acreditou no velho? Que guri educado.', 'Cara de santo, mão de chinelo.'],
+      blefe_envido: ['Cantei de teimoso. Ponto que é bom, nada.', 'O ouvido ruim é meu, mas a conta era pior.'],
+      pegou_blefe: ['Blefe na minha frente? Eu inventei isso, guri.', 'Tua cara te entregou antes da carta.', 'Gambá cheira gambá, guri.', '*Quis me enrolar com essa mão de merda?'],
+      escapa: ['Tu é tão educado que eu fico sem jeito: não tenho nada.', 'Pra ti eu não minto, guri. Isso aí é só barulho.'],
+      h_alto: ['Hoje eu tô mais faceiro que guri de bombacha nova.', 'Tô rejuvenescendo, guri. Uns quarenta anos.'], h_baixo: ['Tô mais encolhido que tripa na brasa.', 'Não é meu dia. Vou jogar só com carta.']
+    },
+    zulmira: {
+      inicio: ['Aqui é bolicho de respeito. Deixa a faca na porta e o feijão na mesa.'],
+      truco: ['Truco. Tô mais ligada que rádio de preso.'], quero: ['Quero. E põe mais uma rodada.'], correu_truco: ['Tá mais caro que cavalo de corrida. Passo.', 'Minha mão tá mais vazia que bolicho em segunda-feira.'],
+      correu_envido: ['Mais por fora que cotovelo de caminhoneiro, esses meus pontos.'], ganhou_volta: ['Tô mais contente que mosca em tampa de xarope.', 'De grão em grão a Zulmira enche o papo.'],
+      perdeu_volta: ['Que dia. Mais azedo que mate de ontem.', 'Bah. Até o salame chorou.'], demora: ['Tu tá mais enrolado que namoro de cobra.', 'Desempaca, vivente!'],
+      tu_correu_truco: ['Saiu mais ligeiro que cavalo de carteiro.', 'Ficou mais quieto que guri cagado. Que houve?'], r_geral: ['Tu tá mais perdido que cebola em salada de frutas.', 'Bem capaz!'], r_provoca: ['Tu é mais chato que mosca em bolicho. E disso eu entendo.'],
+      susto: ['Me caiu os butiá do bolso, e olha que eu uso avental!', 'Mas bah! Quem deixou esse vivente entrar?', 'Que trago amargo, esse.', '*Puta que pariu, me caiu os butiá e o caixa.'],
+      blefe_pego: ['Vendi gato por lebre e tu pediu a nota.', 'Propaganda enganosa. Me processa.', 'Era vitrine. Estoque, nada.', '*Tentei te empurrar uma merda e tu conferiu.'],
+      blefe_deu: ['Vendi vento e tu pagou à vista.', 'Prateleira vazia, vivente. Tu comprou a embalagem.', 'Não tinha nada no balcão. Volte sempre!'],
+      blefe_envido: ['Cobrei sem ter o produto. Acontece.', 'O preço era de picanha, e a carne era de pescoço.'],
+      pegou_blefe: ['Cheque sem fundo eu conheço de longe.', 'Nota falsa, vivente? No meu balcão?', 'Quis pagar com botão. Aqui não.', '*Me vendeu merda embrulhada em papel de presente.'],
+      escapa: ['Pra freguês bom eu conto: não tem nada na prateleira.', 'Fica entre nós: esse truco é só vitrine.'],
+      h_alto: ['Caixa cheio, sorriso largo. Hoje eu tô impossível.', 'Movimento bom! Vou até abrir filial.'], h_baixo: ['O caixa tá negativo. Agora eu só vendo com garantia.', 'Vou recontar o estoque. E tuas cartas junto.']
+    },
+    nico: {
+      inicio: ['Tô mais faceiro que lambari de sanga! Coitado de ti!', 'Te prepara, que hoje vai dar cusco com sono!'],
+      truco: ['TRUCO! Segura o tranco, vivente!', 'Truco! E tô mais nervoso que potro com mosca no ouvido!'], quero: ['Quero! Se é pra se lascar, que seja de espora!', 'Quero! Me larga! Ninguém me segura!'],
+      correu_truco: ['Me fui! Mais ligeiro que cavalo de carteiro!', 'Tô fora! Mais liso que sabão em sanga!'], ganhou_volta: ['Ah, eu sou mais eu! Oigalê!', 'Mais faceiro que ganso novo em taipa de açude!'],
+      perdeu_volta: ['Mais perdido que cusco em procissão!', 'Mais feio que briga de foice no escuro!', '*Tô mais fodido que cusco em dia de foguete!'], demora: ['Tu tá mais parado que água de poço!', 'Desembucha, criatura de Deus!'],
+      tu_correu_truco: ['Correu que nem gato de água fria!', 'Abriu do pala! ABRIU DO PALA!'], r_geral: ['Oigalê! Não entendi, mas oigalê!', 'Tu tá mais por fora que surdo em bingo!'],
+      susto: ['ME CAIU OS BUTIÁ DO BOLSO! Todos! Tem um rolando ali!', 'BAH! BAH! Mas BAH!', 'Mas que tal? Mas QUE TAL?', '*PUTA QUE PARIU! Me caiu os butiá, o bolso e as calça!'],
+      blefe_pego: ['Tá, eu menti! Mas menti com convicção!', 'Eu grito desse tamanho pra tapar o buraco das cartas!', 'Era blefe! Sempre é blefe! Como é que tu descobriu?', 'Me pelei! Fui buscar lã e voltei tosquiado!', '*Me fodi, mas me fodi gritando!'],
+      blefe_deu: ['ERA MENTIRA! Era tudo mentira! Hahaha!', 'Eu tinha NADA! Nada! Um nada bem bonito!', 'Tu correu de um grito! De um GRITO!', '*Te ganhei com porra nenhuma na mão!'],
+      blefe_envido: ['Pontos? Que pontos? Eu tinha era garganta!', 'Cantei sem saber a música!'],
+      pegou_blefe: ['MENTIROSO! Adorei! Me ensina!', 'Olha só, um colega de profissão!', 'Blefe mais furado que bota de peão! E olha que eu sou do ramo!', '*Mentiu mal pra caralho! Vem pra minha escola!'],
+      escapa: ['Tu é tão gente boa que vou te contar: não tenho NADA!', 'Truco! É blefe! Ops. Esquece! Não esquece? Bah.'],
+      h_alto: ['Ninguém me segura! Nem eu!', 'Tô mais metido que piolho em costura!'], h_baixo: ['Perdido por um, perdido por mil! Agora eu grito dobrado!', 'Tô no fundo do poço! E vou cavar!']
+    },
+    bento: {
+      inicio: ['Abram cancha, que chegou o cantor!'], truco: ['Truco! Esse eu trouxe na garupa do verso.'], quero: ['Quero! Que baile sem peleia não tem graça.'],
+      correu_truco: ['Vou dançar noutra bailanta.', 'Sem par eu não danço, e aqui não tem nem par.'], ganhou_volta: ['Mais faceiro que gaiteiro em casamento!', 'Essa foi de tapar o salão de poeira!'],
+      perdeu_volta: ['Mais desafinado que bêbado tocando gaita.', 'Mais sem graça que dançar com a irmã em bailanta.'], demora: ['Tu tá mais comprido que milonga de bêbado.'],
+      tu_correu_truco: ['Pediu água no meio da chula!'], r_geral: ['Mas bah, tchê, que verso xucro.', 'Trilegal. Agora joga.'],
+      susto: ['Me caiu os butiá do bolso, e no meio do refrão!', 'Barbaridade! Rebentou a corda da viola!', 'Que tombo! Nem na chula eu caio assim.', '*Bah, caralho! Me caiu os butiá e o tom!'],
+      blefe_pego: ['Dublei. Fui pego no playback.', 'Era só introdução. Música, não tinha.', 'Rimei truco com maluco. Foi isso.', 'Fiz pose de solista e era coro.', '*Cantei de galo e saí de pinto, porra.'],
+      blefe_deu: ['Era tudo gogó. Obrigado, obrigado!', 'Te ganhei no gogó, sem uma nota na mão!', 'Improviso puro. Tu dançou.'],
+      blefe_envido: ['Prometi trinta e entreguei um verso.', 'Minha conta rima, mas não soma.'],
+      pegou_blefe: ['Desafinou no blefe! Eu ouvi daqui.', 'Playback! Esse truco era playback!', 'Bonita a pose. Faltou a música.', '*Blefe de merda, mas a interpretação foi linda.'],
+      escapa: ['Pra fã eu canto a verdade: tô sem nada.', 'Essa é dedicada a ti: é tudo gogó, meu bem.'],
+      h_alto: ['Tô afinado, tô bonito e tô ganhando!', 'Hoje até a gaita me aplaude!'], h_baixo: ['Acabou a inspiração. Vou tocar baixinho.', 'Coração partido, viola no saco.']
+    },
+    nena: {
+      inicio: ['Entra, meu filho, que tá um frio de renguear cusco.'], truco: ['Truco, meu guri. Bota um casaquinho antes.'], quero: ['A vó quer, meu anjo. Não tá morto quem peleia.'],
+      correu_truco: ['A vó vai ver se a cuca já assou.', 'Isso não é pra minha pressão.'], ganhou_volta: ['Quem não ouve a vó, ouve coitado.', 'Mais fácil que tirar cusco de cima do sofá.'],
+      perdeu_volta: ['Ai, que me deu até uma tontura.', 'Mais sem graça que sopa de hospital.'], demora: ['Tu tá mais atrapalhado que guri em dia de primeira comunhão.'],
+      tu_correu_truco: ['Ficou mais branco que coalhada, coitadinho.'], r_geral: ['Bem capaz, meu filho.', 'Te aquieta e come.'], r_provoca: ['Tu tá mais respondão que papagaio de bolicho.'],
+      susto: ['Ai, meu Deus, me caiu os butiá do bolso do avental!', 'Mas bah, guri! Quase que a vó vai a la cria!', 'Me acode, que me subiu a pressão!', '*Puta merda! A vó disse merda? Disse. Puta merda!'],
+      blefe_pego: ['A vó mentiu. Vou me confessar no domingo.', 'Tava sem os óculos, jurava que era um três.', 'Era só pra ver se tu tava prestando atenção.', 'Mentira de vó não conta, viu?', '*Fui mentir e me lasquei, puta merda. Dez ave-marias.'],
+      blefe_deu: ['A vó não tinha nada, bobinho. Come um bolinho.', 'Caiu na conversa da vó! Que nem teu avô.', 'Tinha nada, meu amor. Só carinho.'],
+      blefe_envido: ['A vó somou o número da casa junto.', 'Contei os netos em vez dos pontos.'],
+      pegou_blefe: ['Mentindo pra vó? O nariz já cresceu.', 'Eu criei sete. Conheço cara de mentira.', 'Que feio! Vai pro cantinho pensar.', '*Mentindo pra velha com essa mão de bosta? Que vergonha.'],
+      escapa: ['Vem cá, que a vó te conta: não tenho nadinha.', 'A vó não consegue mentir pra ti. Isso é blefe, meu amor.'],
+      h_alto: ['A vó tá mais faceira que pinto no lixo!', 'Hoje tem cuca pra todo mundo!'], h_baixo: ['Vocês não têm pena de uma velha? Pois agora eu também não.', 'Chega de ser boazinha.']
+    },
+    lauro: {
+      inicio: ['Buenas. Luz baixa. Voz também.'], truco: ['Truco. Bem capaz que tu queira.'], quero: ['Quero. Lo que venga.'], correu_truco: ['Me fui.', 'Guincho na estrada. Volto outra hora.'],
+      ganhou_volta: ['Mais quieto que água de poço. E mais fundo.'], perdeu_volta: ['Barbaridade.', 'Furou o pneu. Só isso.'], demora: ['Mais devagar que fila da aduana.'],
+      tu_correu_truco: ['Largou a carga e fugiu a pé.'], r_geral: ['Bah.', 'Capaz.'],
+      susto: ['Me caiu os butiá.', 'Bah.', 'Não estava no manifesto.', '*Carajo. Me caiu os butiá do bolso falso.'],
+      blefe_pego: ['Fundo falso. Tu achou.', 'Documento frio. Admito.', 'Caixa vazia. Acontece.', '*Me pegaram, porra. Quero meu advogado.'],
+      blefe_deu: ['A caixa tava vazia.', 'Nunca teve carga.', 'Passei nada, e tu pagou frete.'],
+      blefe_envido: ['Declarei o que não tinha.', 'Peso errado na nota.'],
+      pegou_blefe: ['Amador.', 'Conheço documento falso. Eu faço.', 'Tua mão tremeu na barreira.', '*Blefe de merda. Sem ofensa.'],
+      escapa: ['Vou te dever essa: a caixa tá vazia.', 'Só pra ti. Não tem nada.'],
+      h_alto: ['Hoje a fronteira tá aberta.', 'Bons ventos.'], h_baixo: ['Tô perdendo dinheiro. Não gosto.', 'Vou conferir tudo duas vezes.']
+    }
+  };
+  for (const r in MAIS) for (const k in MAIS[r]) FALAS[r][k] = [...(FALAS[r][k] || []), ...MAIS[r][k]];
+
   /* o que o parceiro solta, qualquer um deles */
   const PARCERIA = {
     p_boa: ['Isso, parceir[o|a]!', 'Bah, que mão!', 'Assim eu até descanso.', 'Tu e eu contra o mundo!', '*Boa, caralho!', '*Que jogada do cacete!'],
     p_ruim: ['Deixa comigo a próxima.', 'Calma, que eu tenho plano.', 'Tu viu o meu sinal?', 'A gente busca.', '*Puta merda, parceir[o|a]!'],
     p_volta: ['Dá cá um abraço!', 'Feijão nosso!', 'Essa dupla vai longe.', '*Chupa, que é nossa, porra!'],
+    /* tu blefou e te pegaram | ele blefou e pegaram ele | o blefe dele colou */
+    p_blefe: ['Valeu a intenção, parceir[o|a].', 'Eu quase acreditei em ti!', 'Blefou bonito. Pena as cartas.', 'Me avisa antes, que eu faço cara de rico!', '*Que blefe do caralho! Deu errado, mas que blefe!'],
+    p_pego: ['Foi mal, parceir[o|a]. Me empolguei.', 'Desculpa! Me caiu os butiá do bolso.', 'Era pra assustar. Assustou só a nós.', 'Não me olha assim, que eu sei.', '*Fiz merda, parceir[o|a]. Eu sei.'],
+    p_deu: ['Viu? Eu não tinha nada!', 'Aprende comigo: cara feia vale carta.', 'Shhh. Finge que eu tinha.', '*Não tinha porra nenhuma, parceir[o|a]!'],
     p_xinga: ['Tô do teu lado, criatura!', 'Xinga pra lá, não pra cá!', '*Mira nos outros, porra!'],
     p_elogio: ['Fala isso pros de lá ouvirem.', 'Só jogo bem contigo.'],
     p_geral: ['Fala baixo, que eles escutam.', 'Disfarça e joga.', 'Entendi. Acho.']
@@ -748,6 +869,7 @@ const Prosa = (() => {
 
   const RECADOS = [
     ['Palavrão', 1, ['Puta que pariu!', 'Vai tomar no cu!', 'Joga logo, caralho!', 'Filh[o|a] da puta!', 'Vai se foder!', 'Que carta de merda!', 'Tu é cag[ão|ona], porra!', 'Baralho do caralho!', 'Engole essa, arrombad[o|a]!', 'Larg[o|a] pra caralho!', 'Guampud[o|a]!', 'Vai à merda!']],
+    ['Bem gaudério', 0, ['Me caiu os butiá do bolso!', 'Mas que barbaridade!', 'Te aquieta, guaipeca!', 'Tá mais perdido que cusco em procissão!', 'Não tá morto quem peleia!', 'Bem capaz!', 'Tô mais firme que palanque em banhado!', 'Abriu do pala!', 'Tu é mais grosso que dedo destroncado!']],
     ['Provocar', 0, ['Isso aí é blefe!', 'Corre, que é teu esporte!', 'Tá com medo, tchê?', 'Paga pra ver!', 'Meu cusco joga melhor.', 'Tô com as duas mais altas.', 'Pede água!', 'Vai chorar no mate?']],
     ['Reclamar', 0, ['Que sorte é essa?', 'Só vem carta podre!', 'Essas cartas tão marcadas!', 'Ladr[ão|a]!', 'Embaralha direito isso!']],
     ['Na boa', 0, ['Buenas!', 'Bem jogado!', 'Tu joga muito!', 'Bah, essa doeu.', 'Te respeito, tchê.', 'Desculpa, foi mal.', 'kkkkkk']]
@@ -776,15 +898,17 @@ const Prosa = (() => {
   ];
   const limpo = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   /* xingar a jogada pode; atacar o que a pessoa é, ou mandar se matar, não entra na mesa */
-  const BARRADO = /macac[oa]|criou?l[oa]|viad|veado|\bbich(a|ona)\b|baitol|sapatao|travec|retardad|mongol(oid|\b)|(se|te) mat[ae]\b/;
+  const BARRADO = /macac[oa]|criou?l[oa]|\bviad|\bveado|\bbich(a|ona)\b|baitol|sapatao|travec|retardad|mongol(oid|\b)|(se|te) mat[ae]\b/;
   const SERIO = /me matar|suicid|(quero|queria|vou) morrer|tirar a minha vida|acabar com a minha vida/;
   /* mede o recado: bom ou ruim, leve ou pesado, e se mexe com o brio */
   const PESADO = /filh[oa] da puta|\bfdp\b|toma\w* (no|na|nesse)( teu| seu| meio do)? ?cu|\bvtnc\b|\bvsf\b|(vai|va|pode) (se|te) fod|\b(se|te) fode|te foder|que te pariu|arrombad|desgrac|\btua mae\b|\bsua mae\b|lixo|verme/;
   const MEDIO = /ladr|trapac|roub|corn[oa]|guampud|cagao|cagona|otari|babaca|imbecil|idiota|burr[oa]|merda (pra|para) (ti|tu|voce)|vai a merda|a merda|vai cagar|nao (joga|sabe|presta|vale)|joga (mal|nada)|ruim|velh[oa] (chat|gaga|burr)/;
-  const LEVE = /puta|caralh|porra|merda|bosta|cacete|\bcu\b|fod|sorte|podre|marcad|blefe|blefa|mentir|surra|cusco|chor/;
-  const BRIO = /medo|corre|froux|arreg|pede agua|duvido|paga pra ver|cagao|cagona|cusco|chorar|tem coragem/;
+  const LEVE = /guaipeca|dedo destroncado|mais perdid|puta|caralh|porra|merda|bosta|cacete|\bcu\b|fod|sorte|podre|marcad|blefe|blefa|mentir|surra|cusco|chor/;
+  const BRIO = /medo|corre|froux|arreg|pede agua|duvido|paga pra ver|cagao|cagona|cusco|chorar|tem coragem|abriu do pala|te aquieta/;
   const OTIMO = /craque|\bfera\b|genio|mestre|admir|respeito|ador|\bamo\b|querid|lind[oa]|maravilh|\b(o|a) melhor\b|joga muito|gente boa|gente fina/, BOM = /bem jogad|boa jogad|\bboa\b|parabens|mandou bem|obrigad|valeu|essa doeu|gostei|abraco|\bmate\b.*\?|^(oi|ola|opa|buenas|bom dia|boa tarde|boa noite)\b/, PERDAO = /desculp|perdao|foi mal|me perdoa/;
-  function tom(texto) {
+  /* tipo: do que se trata; cada um tem o seu ponto fraco (humor.js) */
+  function tom(texto) { const m = mede(texto), t = limpo(texto); return { ...m, tipo: m.v < 0 ? (TIPOS.find(([, r]) => r.test(t)) || ['r_provoca'])[0] : '' }; }
+  function mede(texto) {
     const t = limpo(texto), brio = BRIO.test(t);
     if (PESADO.test(t)) return { v: -1, peso: 3, brio };
     if (MEDIO.test(t)) return { v: -1, peso: 2, brio };
@@ -813,12 +937,12 @@ if (typeof module !== 'undefined') module.exports = Prosa;
    Funções puras sobre um objeto que vira JSON. O jogo no celular e o servidor do online usam as mesmas. */
 const Partida = (() => {
   const LIMITE = 60000, PERFIL = {
-    amancio: { nome: 'Seu Amâncio', curto: 'Amâncio', blefe: .15, prudencia: .9, amostras: 160 },
-    zulmira: { nome: 'Dona Zulmira', curto: 'Zulmira', fem: true, blefe: .45, prudencia: .5, amostras: 160 },
-    nico: { nome: 'Nico Trovoada', curto: 'Nico', blefe: 1, prudencia: .1, amostras: 160 },
-    bento: { nome: 'Bento Payador', curto: 'Bento', blefe: .7, prudencia: .35, amostras: 160 },
-    nena: { nome: 'Vó Nena', curto: 'Vó Nena', fem: true, blefe: .3, prudencia: .65, amostras: 160 },
-    lauro: { nome: 'Lauro Fronteira', curto: 'Lauro', blefe: .55, prudencia: .45, amostras: 220 }
+    amancio: { nome: 'Seu Amâncio', curto: 'Amâncio', blefe: .2, prudencia: .9, amostras: 160 },
+    zulmira: { nome: 'Dona Zulmira', curto: 'Zulmira', fem: true, blefe: .8, prudencia: .5, amostras: 160 },
+    nico: { nome: 'Nico Trovoada', curto: 'Nico', blefe: 1.5, prudencia: .1, amostras: 160 },
+    bento: { nome: 'Bento Payador', curto: 'Bento', blefe: 1.2, prudencia: .35, amostras: 160 },
+    nena: { nome: 'Vó Nena', curto: 'Vó Nena', fem: true, blefe: .55, prudencia: .65, amostras: 160 },
+    lauro: { nome: 'Lauro Fronteira', curto: 'Lauro', blefe: .95, prudencia: .45, amostras: 220 }
   };
   const time = p => p % 2;
   const bot = (P, p) => P.gente[p].tipo === 'bot' || !!P.gente[p].fora;
@@ -826,7 +950,7 @@ const Partida = (() => {
 
   /* gente: [{tipo:'pessoa', id, nome}, {tipo:'bot', rival}], na ordem dos assentos */
   function nova({ gente, flor = true, testa = false }, rng = Math.random, agora = 0) {
-    const n = gente.length, P = { gente: gente.map(x => ({ ...x })), s: Motor.novoJogo({ n, flor, testa }, rng), humor: {}, seq: 0, prazo: 0, faltas: Array(n).fill(0), prontos: [], conta: gente.map(() => ({ envidos: 0, flores: 0 })) };
+    const n = gente.length, P = { gente: gente.map(x => ({ ...x })), s: Motor.novoJogo({ n, flor, testa }, rng), humor: {}, seq: 0, prazo: 0, faltas: Array(n).fill(0), prontos: [], blefes: [], conta: gente.map(() => ({ envidos: 0, flores: 0 })) };
     gente.forEach((x, p) => { if (x.tipo === 'bot') P.humor[p] = Humor.novo(); });
     sinaliza(P); marcaPrazo(P, agora);
     return P;
@@ -846,10 +970,41 @@ const Partida = (() => {
   function marcaPrazo(P, agora, folga = 0) { P.prazo = agora + LIMITE + folga; }
 
   const contaFeita = (P, ev) => { for (const e of ev) if (e.t === 'pontos' && P.s.tento) { const c = P.conta[P.s.tento.quem]; if (e.motivo === 'envido') c.envidos++; if (e.motivo === 'flor') c.flores++; } };
-  const ato = (P, p, a, ev, extra) => { contaFeita(P, ev); P.seq++; if (P.s.fim) P.prontos = []; return { seq: P.seq, p, t: a.t, ev, ...extra }; };
+  /* ---------- o que a mesa faz com cada um ----------
+     Quem é do computador comemora, sofre e se envergonha. Os blefes ficam guardados aqui dentro:
+     nunca saem na visão nem no lance, só viram graça (P.graca, no jogo sem internet) depois de resolvidos. */
+  const ENVIDOS = ['envido', 'real', 'falta'];
+  function sentimentos(P, p, a, ev) {
+    const s = P.s, G = [], virou = {}, robos = w => s.ativos.filter(q => P.humor[q] && !P.gente[q].fora && time(q) === w);
+    const vive = (q, que, peso) => { const v = P.humor[q] && Humor.vive(P.humor[q], P.gente[q].rival, que, peso); if (v) virou[q] = v; };
+    P.blefes ??= [];
+    const ultimo = (w, tipo) => P.blefes.findLast(b => time(b.p) === w && b.tipo === tipo), risca = b => { P.blefes = P.blefes.filter(x => x !== b); };
+    for (const e of ev) {
+      if (e.t !== 'pontos') continue;
+      const L = 1 - e.p, truco = e.motivo === 'truco' || e.motivo === 'correu', peso = truco ? e.n : e.n / 2;
+      for (const q of robos(e.p)) vive(q, 'ganha', peso);
+      for (const q of robos(L)) vive(q, 'perde', peso);
+      if (e.motivo === 'envido') { const b = ultimo(L, 'envido'); if (b) { risca(b); vive(b.p, 'pego', 1); if (P.humor[b.p]) G.push({ k: 'blefe_envido', p: b.p }); } }
+      if (e.motivo === 'truco' && s.nivel > 1) {
+        const b = ultimo(L, 'truco');
+        if (b) { vive(b.p, 'pego', e.n); G.push({ k: 'blefe_pego', p: b.p }); } else if (e.n >= 3) for (const q of robos(L).slice(0, 1)) G.push({ k: 'susto', p: q });
+      }
+      if (e.motivo === 'correu') {
+        const c = ultimo(e.p, 'truco'), b = ultimo(L, 'truco');      // o blefe de quem ficou colou; o de quem correu depois do aumento, não
+        if (b) { vive(b.p, 'pego', e.n); if (P.humor[b.p]) G.push({ k: 'blefe_pego', p: b.p, calado: true }); }
+        else if (c && P.humor[c.p] && Math.random() < Humor.JEITO[P.gente[c.p].rival].conta) G.push({ k: 'blefe_deu', p: c.p });
+      }
+    }
+    return { graca: G, virou };
+  }
+  const ato = (P, p, a, ev, extra) => { contaFeita(P, ev); const x = sentimentos(P, p, a, ev); if (P.graca) extra = { ...extra, ...x }; P.seq++; if (P.s.fim) P.prontos = []; return { seq: P.seq, p, t: a.t, ev, ...extra }; };
 
   function joga(P, p, a) { const ev = Motor.aplicar(P.s, p, a.t === 'carta' ? { t: 'carta', i: a.i } : { t: a.t }); return ato(P, p, a, ev); }
-  function pessoaJoga(P, p, a) { const x = joga(P, p, a); P.faltas[p] = 0; return x; }
+  function pessoaJoga(P, p, a) {
+    /* blefe da pessoa: só no jogo sem internet, medido com o que ela mesma enxerga */
+    const sem = P.graca && a.t === 'truco' && Motor.chances(Motor.visao(P.s, p)).volta < .35; if (sem) (P.blefes ??= []).push({ p, tipo: 'truco' });
+    const x = joga(P, p, a); P.faltas[p] = 0; return x;
+  }
 
   /* Quem é do computador e tem a palavra. Se tem pessoa no time que pode responder, a palavra é dela. */
   function vezDoBot(P) {
@@ -859,8 +1014,12 @@ const Partida = (() => {
   function botJoga(P, rng = Math.random, amostras) {
     const pode = vezDoBot(P); if (!pode) return null;
     const p = pode[Math.floor(rng() * pode.length)], r = cara(P, p), base = { ...PERFIL[r] }; if (amostras) base.amostras = amostras;
-    const a = Motor.pensar(Motor.visao(P.s, p), P.humor[p] ? Humor.perfil(base, P.humor[p], r) : base, rng);
-    return joga(P, p, a);
+    const h = P.gente[p].fora ? null : P.humor[p], perfil = h ? Humor.perfil(base, h, r) : base; if (amostras) perfil.amostras = Math.min(perfil.amostras, amostras * 1.6);
+    const a = Motor.pensar(Motor.visao(P.s, p), perfil, rng);
+    if (a.sem) (P.blefes ??= []).push({ p, tipo: ENVIDOS.includes(a.t) ? 'envido' : 'truco' });
+    const x = joga(P, p, a);
+    if (P.graca && a.sem && a.t === 'truco' && h && Humor.derretido(h) && rng() < Humor.JEITO[r].solta) x.escapa = true;      // derreteu tanto que entregou
+    return x;
   }
 
   /* tempo esgotado: joga pela pessoa. Quem falha duas vezes seguidas fica de fora e o computador assume até voltar. */
@@ -874,7 +1033,8 @@ const Partida = (() => {
 
   function proxima(P, rng = Math.random, agora = 0) {
     if (!P.s.fim || P.s.vencedor !== null) return null;
-    for (const p in P.humor) Humor.esfria(P.humor[p]);
+    P.blefes = [];
+    for (const p in P.humor) Humor.esfria(P.humor[p], P.gente[p].rival);
     Motor.novaMao(P.s, rng); sinaliza(P); P.prontos = []; marcaPrazo(P, agora);
     P.seq++; return { seq: P.seq, p: null, t: 'mao', ev: [] };
   }

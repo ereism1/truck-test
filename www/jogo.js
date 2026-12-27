@@ -4,12 +4,12 @@ const Jogo = (() => {
   const $ = id => document.getElementById(id);
   const CHAVE = 'truco-gauderio-v2', LIMITE = Partida.LIMITE, ALVO = 15;
   const JEITO = {
-    amancio: ['Só canta quando tem carta. Quase sempre.', 'Peão velho, joga firme e blefa pouco.'],
-    zulmira: ['Bolicheira. Conta as cartas e o troco.', 'Bolicheira, lê o jogo e mistura blefe.'],
-    nico: ['Grita truco até pra pedir o sal.', 'Blefador. Metade é mentira, descobre qual.'],
-    bento: ['Payador. Rima até quando perde.', 'Payador, joga solto e no embalo.'],
-    nena: ['Oitenta e seis anos e um chinelo.', 'Doce na fala, dura na carta.'],
-    lauro: ['Fala pouco. Traz de Rivera.', 'Contrabandista, calculista e calado.']
+    amancio: ['Só canta quando tem carta. Quase sempre.', 'Joga firme e blefa pouco. Pavio longo, memória também.'],
+    zulmira: ['Bolicheira. Conta as cartas e o troco.', 'Lê o jogo. Braba, ela não grita: faz conta.'],
+    nico: ['Grita truco até pra pedir o sal.', 'Blefador de pavio curto. Explode e esquece.'],
+    bento: ['Payador. Rima até quando perde.', 'Vai no embalo. Aplauso derrete, derrota murcha.'],
+    nena: ['Oitenta e seis anos e um chinelo.', 'Doce, até ouvir palavrão. Aí vem o chinelo.'],
+    lauro: ['Fala pouco. Traz de Rivera.', 'Quase nada abala. O que abala, ele não esquece.']
   };
   const NOMES = ['', '', 'Truco', 'Retruco', 'Vale quatro'], MODOS = { 2: 'Mano a mano', 4: 'Duplas', 6: 'Trios' };
   const parado = matchMedia('(prefers-reduced-motion:reduce)'), largo = matchMedia('(min-width:860px) and (min-height:561px)'), deitado = matchMedia('(orientation:landscape) and (max-height:560px)');
@@ -58,7 +58,7 @@ const Jogo = (() => {
       case 'contraflor': return ['Contra-flor!', q('real')];
       case 'resto': return ['Contra-flor e o resto!', q('falta')];
       case 'achico': return ['Com flor me achico.', ''];
-      case 'truco': return [e.sobre === 'truco' ? `Quero ${NOMES[e.nivel + 2].toLowerCase()}!` : NOMES[e.nivel + 1] + '!', q(['truco', 'retruco', 'vale4'][sobe - 2])];
+      case 'truco': return [e.sobre === 'truco' ? `Quero ${NOMES[e.nivel + 2].toLowerCase()}!` : NOMES[e.nivel + 1] + '!', q(e.escapa ? 'escapa' : ['truco', 'retruco', 'vale4'][sobe - 2])];
       case 'quero': return [e.sobre === 'flor' ? (e.cadeia.length === 1 ? 'Flor também!' : 'Com flor, quero!') : 'Quero!', q('quero')];
       case 'naoquero': return ['Não quero.', q(e.sobre === 'truco' ? 'correu_truco' : 'correu_envido')];
       case 'canta': return [String(e.n), ''];
@@ -97,6 +97,17 @@ const Jogo = (() => {
     const t = Prosa.pega(G(p).rival, k, prefs.boca); if (!t) return;
     balao(p, '', t); if (segura) await espera((700 + t.length * 20) * segura);
   }
+
+  /* blefe resolvido: quem blefou ri de si, e alguém do outro lado não perdoa */
+  async function graceja({ k, p, calado }) {
+    if (fonte.online) return; const g = geracao, meuParceiro = p !== v.p && nosso(p);
+    const outroLado = sorteia(v.ativos.filter(q => q !== v.p && G(q).rival && q % 2 !== p % 2)), parceiro = sorteia(robos(false).filter(q => q !== p));
+    if (p === v.p) { await comenta('pegou_blefe', .9, 1.3, outroLado); if (g === geracao && parceiro !== undefined) await comenta('p_blefe', .75, 1.2, parceiro); return; }
+    await comenta(meuParceiro && k === 'blefe_pego' && Math.random() < .5 ? 'p_pego' : meuParceiro && k === 'blefe_deu' && Math.random() < .5 ? 'p_deu' : k, 1, 1.5, p);
+    if (g === geracao && k === 'blefe_pego' && !calado && outroLado !== undefined) await comenta('pegou_blefe', .65, 1.3, outroLado);
+  }
+  /* espadão ou bastião engolindo carta grande dói mais */
+  const matou = x => x && Motor.forca(x.cartas[x.venc]) >= 13 && x.cartas.some((c, q) => c && q % 2 !== x.venc % 2 && Motor.forca(c) >= 10);
 
   /* ---------- relógio ----------
      Contra o computador ele para no menu, na tabela de cartas e com o jogo em segundo plano. No online corre sempre. */
@@ -149,14 +160,15 @@ const Jogo = (() => {
     const b = Prosa.barra(txt);
     if (b === 'serio') { $('serio').textContent = Prosa.responde('amancio', txt, false).serio; $('d-serio').showModal(); return; }
     if (fonte.online) { if (b) return estampa(barrado(), 'Aviso'); registra('Tu', txt, true); estampa(txt, 'Tu'); return fonte.manda(txt); }
-    const c = ++conversa, solta = ms => new Promise(f => setTimeout(f, ms)), deles = robos(true), quem = deles.length ? sorteia(deles) : null; if (quem === null) return;
-    const rv = G(quem).rival, r = Prosa.responde(rv, txt, prefs.boca);
+    const c = ++conversa, solta = ms => new Promise(f => setTimeout(f, ms)), deles = robos(true), amigos = robos(false); if (!deles.length) return;
+    const quem = sorteia(deles), rv = G(quem).rival, r = Prosa.responde(rv, txt, prefs.boca);
     if (!b) { registra('Tu', txt, true); estampa(txt, '', 0); }
     const virou = b ? {} : fonte.ouve(txt, r.tom); v.gente = fonte.visao().gente; guarda();
     leitura = Date.now() + 2600;
     await solta(b ? 200 : 1000); if (c !== conversa || $('jogo').hidden) return;
-    const p = Object.keys(virou)[0] ?? quem, qr = G(p).rival;
-    const resp = b ? r.barrado : (virou[p] && Prosa.pega(qr, 'h_' + virou[p], prefs.boca)) || r.fala(); pintaHumor(); registra(G(p).nome, resp); balao(+p, '', resp);
+    const cheio = Object.keys(virou).find(q => virou[q] === 'raiva' || virou[q] === 'mimo'), palpite = !b && !cheio && amigos.length && r.tom.v && Math.random() < .25;
+    const p = cheio ?? (palpite ? sorteia(amigos) : quem), qr = G(p).rival;
+    const resp = b ? r.barrado : palpite ? Prosa.pega(qr, r.tom.v < 0 ? 'p_xinga' : 'p_elogio', prefs.boca) : (cheio && Prosa.pega(qr, 'h_' + virou[p], prefs.boca)) || r.fala(); pintaHumor(); registra(G(p).nome, resp); balao(+p, '', resp);
     await solta(2600); if (c === conversa) $('recado').hidden = true;
   }
   /* recado que chegou de outra pessoa pela internet */
@@ -320,6 +332,7 @@ const Jogo = (() => {
       } else if (e.t === 'vaza') {
         if (!v.fim) {
           if (e.venc === Motor.PARDA) comenta('parda', .35, 0);
+          else if (nosso(e.venc) && matou(v.mesa.findLast(y => y.venc !== null)) && Math.random() < .6) comenta('susto', 1, 0);
           else if (!nosso(e.venc)) comenta('ganhou_vaza', .4, 0, G(e.venc).rival ? e.venc : undefined);
           else if (e.venc === v.p && emTime() && Math.random() < .5) comenta('p_boa', .6, 0);
           else comenta('perdeu_vaza', .4, 0);
@@ -329,7 +342,10 @@ const Jogo = (() => {
         placar(); await espera(250);
         if (v.vencedor === null) {
           const nos = e.p === eu(), q = v.tento?.quem;
-          if (e.motivo === 'envido') await comenta(nos ? 'perdeu_envido' : 'ganhou_envido', 1, 1, !nos && G(q).rival ? q : undefined);
+          const furo = x.graca?.find(z => z.k === 'blefe_envido');
+          if (furo) await graceja(furo);
+          else if (e.motivo === 'envido' && nos && e.n >= 3 && Math.random() < .6) await comenta('susto');
+          else if (e.motivo === 'envido') await comenta(nos ? 'perdeu_envido' : 'ganhou_envido', 1, 1, !nos && G(q).rival ? q : undefined);
           else if (e.motivo === 'envido não querido' && !nos) await comenta('tu_correu_envido');
           else if (e.motivo === 'flor' && (nos || v.cantouFlor.some((f, k) => f && nosso(k)))) await comenta(nos ? 'perdeu_flor' : 'ganhou_flor');
         }
@@ -337,11 +353,15 @@ const Jogo = (() => {
       else if (e.t === 'fimMao' || e.t === 'fimJogo') {
         const nos = e.p === eu();
         voltas.push(v.resumo.filter(y => y.n).map(y => `${y.p === eu() ? (emTime() ? 'Nós' : 'Tu') : eles()} +${y.n} ${MOTIVO[y.motivo]}`).join(', ')); guarda();
+        const gr = x.graca?.find(z => z.k !== 'blefe_envido'), vira = Object.entries(x.virou || {}).find(([, m]) => m === 'alto' || m === 'baixo');
+        if (gr) { await graceja(gr); if (g !== geracao) return; }
         if (e.t === 'fimJogo') { if (!fonte.online) { const q = retros[fonte.placar] ??= [0, 0]; q[nos ? 0 : 1]++; grava('truco-gauderio-retros', retros); } toca('ganha'); comenta(nos ? 'perdeu' : 'ganhou', 1, 0); }
+        else if (gr) { /* a graça do blefe já disse tudo */ }
+        else if (vira && Math.random() < .75) comenta('h_' + vira[1], 1, 0, +vira[0]);
         else if (x.t === 'baralho' || x.t === 'naoquero') { if (nosso(p)) comenta(x.t === 'baralho' ? 'tu_baralho' : 'tu_correu_truco', 1, 0); }
         else if (emTime() && Math.random() < .4) comenta(nos ? 'p_volta' : 'p_ruim', 1, 0);
         else comenta(nos ? 'perdeu_volta' : 'ganhou_volta', .85, 0);
-      } else await fala(e);
+      } else await fala(x.escapa ? { ...e, escapa: true } : e);
     }
   }
   /* os lances chegam em fila; a tela mostra um por vez */
@@ -360,7 +380,7 @@ const Jogo = (() => {
     if (minha || v.fim) cala(v.p);
     if (!fonte.online && fonte.robo()) {
       ocupado = true; tudo();
-      await espera(Math.max(380 + Math.random() * 480, leitura - Date.now()));
+      await espera(Math.max((380 + Math.random() * 480) * ({ raiva: .6, alto: .85, baixo: 1.5 }[G(v.vezDeles[0] ?? 0)?.humor?.cor] || 1), leitura - Date.now()));
       if (g === geracao) { ocupado = false; recebe([fonte.pensa()]); }
       return;
     }
@@ -392,6 +412,7 @@ const Jogo = (() => {
 
   /* ---------- fonte sem internet: eu no assento 0 e o computador nos outros ---------- */
   function Local(P, placarDe) {
+    P.graca = true;
     const vis = () => Partida.visao(P, 0), com = x => ({ ...x, v: vis() });
     return {
       online: false, P, placar: placarDe, visao: vis,

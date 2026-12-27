@@ -8,7 +8,7 @@
   },
   "scripts": {
     "www": "python3 oficina/monta_www.py && python3 oficina/monta_servidor.py",
-    "teste": "node testes/regras.js && node testes/ordem.js && node testes/turma.js && node testes/partida.js",
+    "teste": "node testes/regras.js && node testes/ordem.js && node testes/turma.js && node testes/partida.js && node testes/humor.js",
     "servir": "python3 -m http.server 8080 -d www",
     "android": "npm run www && npx cap sync android",
     "iphone": "npm run www && npx cap sync ios"
