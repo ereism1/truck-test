@@ -17,6 +17,9 @@ jobs:
         with: { node-version: 24 }
       - run: python3 oficina/monta_servidor.py
       - run: npx --yes supabase@3.8.0 start -x studio,imgproxy,vector,logflare,postgres-meta
+      - name: Espera o modelo de e-mail com código      # até carregar, o Supabase local manda o padrão, que vem com link
+        run: |
+          for i in $(seq 30); do docker logs $(docker ps --format '{{.Names}}' | grep auth) 2>&1 | grep 'template_update' | grep -c '"confirmation"\|: confirmation' | grep -qv '^[01]$' && break; sleep 2; done; sleep 5
       - name: Joga
         working-directory: testes/online
         run: |
