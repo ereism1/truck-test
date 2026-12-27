@@ -8,7 +8,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms)), lote = Date.now().toSt
 let feitos = 0; const ok = (c, m) => { A(c, m); feitos++; }, etapa = m => console.log('·', m);
 async function codigo(email) {
   if (!CORREIO) return (await (await fetch(`${URL_}/teste/codigo?email=${email}`)).json()).codigo;
-  for (let i = 0; i < 40; i++) { const l = await (await fetch(`${CORREIO}/api/v1/search?query=${encodeURIComponent('to:' + email)}`)).json(); if (l.messages?.length) { const m = await (await fetch(`${CORREIO}/api/v1/message/${l.messages[0].ID}`)).json(); const c = (m.Text + m.HTML).match(/\b\d{6,8}\b/); if (c) return c[0]; } await espera(250); }
+  for (let i = 0; i < 240; i++) { const l = await (await fetch(`${CORREIO}/api/v1/search?query=${encodeURIComponent('to:' + email)}`)).json(); if (l.messages?.length) { const m = await (await fetch(`${CORREIO}/api/v1/message/${l.messages[0].ID}`)).json(); const c = (m.Text + m.HTML).match(/\b\d{6,8}\b/); if (c) return c[0]; } await espera(250); }
   throw Error('sem e-mail');
 }
 class Jogador {
