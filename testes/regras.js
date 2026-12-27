@@ -3,7 +3,7 @@ const c = x => ({ n: +x.slice(0, -1), s: x.at(-1) });
 const mao = t => t.split(' ').map(c);
 function mesa(a, b, mano = 0, pts = [0, 0]) {
   const s = M.novoJogo({ alvo: 24 }); s.mano = mano; s.vez = mano; s.pts = pts.slice();
-  s.maos = [mao(a), mao(b)]; s.resta = [mao(a), mao(b)]; s.mesa = [{ lider: mano, cartas: [null, null], venc: null }]; return s;
+  s.maos = [mao(a), mao(b)]; s.resta = [mao(a), mao(b)]; s.mesa = [{ lider: mano, cartas: [null, null], venc: null }]; s.ativos = [mano, 1 - mano]; return s;
 }
 const roda = (s, seq) => { for (const [p, t, i] of seq) M.aplicar(s, p, { t, i }); return s; };
 const N = ['1E 6E 4C', '7P 5O 12C'], F = ['7E 6E 5E', '4C 1C 2C'];
