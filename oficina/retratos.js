@@ -113,3 +113,51 @@ const QUEM = {
   }
 };
 const r2 = a => a.R(0, 1);
+/* os três que completam a mesa de duplas e trios: mesma pintura, outra gente */
+const chapeu = (sombra, fita, brilho) => ({ P, L, B }) => B(3, P('M150 214C240 246 360 246 450 214L440 240C360 262 240 262 160 240z', '#1a0a04'), .8)
+  + `<g filter="url(#feltro)">` + P('M30 196C110 164 180 188 300 190C420 188 490 164 570 196C540 232 420 246 300 246C180 246 60 232 30 196z', 'url(#aba)') + P('M178 194C170 110 188 58 238 46C264 40 280 62 300 62C320 62 336 40 362 46C412 58 430 110 422 194C360 212 240 212 178 194z', 'url(#copa)') + `</g>`
+  + P('M176 172C240 192 360 192 424 172L423 198C360 216 240 216 177 198z', fita) + B(1, L('M40 198C120 224 200 236 300 237C400 236 480 224 560 198', brilho, 3), .7) + B(3, P('M252 50C270 90 330 90 348 50C336 60 320 66 300 64C280 66 264 60 252 50z', '#000') + P('M370 60C420 90 424 150 420 196L360 204C384 160 386 100 370 60z', '#000'), sombra);
+const feltro = (a, b, c) => `<linearGradient id="aba" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${a}"/><stop offset=".4" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient><linearGradient id="copa" x1="0" y1="0" x2="1" y2=".3"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+QUEM.bento = {
+  semente: 51, fundo: ['#4b3316', '#120a05'], roupa: ['#c9b48a', '#6b5836'], pele: { l: '#a86d49', m: '#7c4a2e', s: '#54301d', e: '#26120a' }, rubor: '#7a2f20', idade: .08, sombraChapeu: .3, iris: ['#1c0f08', '#4a2a17'], olhar: -3, olho: [1.05, 1.05], cilio: 4, arco: [6, 4],
+  rosto: QUEM.nico.rosto, sob: { n: 110, c: 6, e: 4, cor: ['#120906', '#23130c', '#1a0d08'] }, boca: QUEM.nico.boca,
+  roupaX: ({ L, B, P }) => B(1, L('M232 470L270 560L300 600M368 470L330 560L300 600', '#5a4726', 5), .8) + P('M292 560h16v40h-16z', '#8a744b'),
+  frente: a => {
+    const { P, L, B, fio, R, um } = a; let t = '';
+    for (let i = 0; i < 900; i++) { const k = i % 2 ? 1 : -1, v = R(0, 1); t += fio(300 + k * (98 - v * 5) + R(-10, 5) * k, 186 + v * 82, R(0, 360), R(5, 11), R(3, 6), um(['#0d0705', '#1f120c', '#34211a', '#0a0503']), R(1, 2), .9); }
+    t += lenco('#e9e3d6', '#ffffff', '#857c6c')(a);
+    t += B(3, P('M184 196C240 222 360 222 416 196L412 220C360 238 240 238 188 220z', '#120604'), .6);
+    t += `<g filter="url(#feltro)">` + P('M424 204C472 150 450 74 338 56C228 38 114 78 116 142C118 178 150 194 176 204C240 180 360 180 424 204z', 'url(#boina)') + `</g>` + B(3, P('M176 196C240 176 360 176 424 190L424 206C360 184 240 184 176 206z', '#000') + P('M400 80C470 110 460 170 424 200C410 160 420 120 400 80z', '#000'), .5) + B(3, `<ellipse cx="220" cy="98" rx="62" ry="18" fill="#ff9d8a" transform="rotate(-12 220 98)"/>`, .35) + P('M176 200C240 176 360 176 424 200L422 214C360 192 240 192 179 214z', '#2c0a08') + L('M300 54C302 44 306 38 312 34', '#5c1512', 8);
+    return t;
+  },
+  defs: `<linearGradient id="boina" x1="0" y1="0" x2="1" y2=".7"><stop offset="0" stop-color="#c0392f"/><stop offset=".5" stop-color="#8c1f1a"/><stop offset="1" stop-color="#3d0b09"/></linearGradient>`
+};
+QUEM.nena = {
+  semente: 67, fundo: ['#53351d', '#170c07'], roupa: ['#6a4a78', '#2a1a33'], pele: { l: '#f3cdb0', m: '#dba585', s: '#a87455', e: '#5b3220' }, rubor: '#cf6a5a', idade: .9, sombraChapeu: .15, iris: ['#33465a', '#7fa0b8'], olhar: 2, olho: [.86, .86], cilio: 3, arco: [4, 4],
+  rosto: QUEM.zulmira.rosto, sob: { n: 70, c: 8, e: 3, cor: ['#cfc6bb', '#a79c90', '#e9e2d8'] },
+  atras: ({ fio, R, um, E }) => { let t = E(300, 100, 58, 50, '#a79c90') + E(300, 250, 122, 128, '#8e8377'); for (let i = 0; i < 340; i++) { const g = R(0, 360); t += fio(300 + Math.cos(g / 57.3) * R(8, 52), 100 + Math.sin(g / 57.3) * R(8, 44), g + 90, R(20, 44), -9, um(['#f4efe7', '#d9d0c4', '#8e8377', '#bdb2a5']), R(1, 2.200), .8); } return t; },
+  boca: QUEM.zulmira.boca, roupaX: QUEM.zulmira.roupaX,
+  frente: a => {
+    const { P, L, B, E, fio, R, um } = a, cor = ['#fffaf2', '#e3dbd0', '#c4b9ac', '#9c9184', '#f1ebe2']; let t = P('M198 292C190 196 226 134 300 134C374 134 410 196 402 292C396 240 372 204 306 186C240 198 208 240 198 292z', '#a39789');
+    for (let i = 0; i < 800; i++) { const k = i % 2 ? 1 : -1, u = R(0, 1), v = R(0, 1); t += fio(300 + k * u * 92, 138 + u * u * 74 + v * 44 * (1 - u * .4), k === 1 ? 18 + u * 66 + R(-5, 5) : 162 - u * 66 + R(-5, 5), R(24, 52), k * -7, um(cor), R(.8, 2), .8); }
+    for (const x of [257, 343]) t += E(x, 288, 35, 30, '#dff0ff" fill-opacity=".10') + `<ellipse cx="${x}" cy="288" rx="35" ry="30" fill="none" stroke="#5a3a1c" stroke-width="5"/>` + B(1, L(`M${x - 24} 274C${x - 16} 266 ${x - 6} 263 ${x + 2} 263`, '#fff', 3), .7);
+    t += L('M291 284C296 278 304 278 309 284M222 284L200 278M378 284L400 278', '#5a3a1c', 5);
+    for (const [x, y] of [[196, 340], [405, 340]]) t += E(x, y, 8, 8, '#f8f4ea') + B(1, E(x - 2, y - 2, 3, 3, '#fff'));
+    return t;
+  }
+};
+QUEM.lauro = {
+  semente: 83, fundo: ['#4a2d18', '#0f0704'], roupa: ['#3a3a40', '#141418'], pele: { l: '#d99e73', m: '#b1744b', s: '#7c492c', e: '#3d1c0e' }, rubor: '#9c3f2a', idade: .6, sombraChapeu: .9, iris: ['#24150c', '#5a3a1f'], olhar: 0, olho: [.72, .72], cilio: 4, arco: [-5, -5],
+  rosto: 'M202 268C200 190 230 152 300 152C370 152 400 190 398 268C400 346 390 408 356 440C334 458 266 458 244 440C210 408 200 346 202 268z',
+  sob: { n: 170, c: 3, e: 9, cor: ['#120906', '#241510', '#0b0504', '#3a251b'] },
+  boca: ({ P, L, B }) => B(1, P('M262 402C284 396 316 396 338 402C320 414 280 414 262 402z', '#7a3a2c') + L('M258 401C284 406 316 406 342 401', '#2c0f09', 4)),
+  frente: a => {
+    const { P, B, E, fio, R, um } = a, cor = ['#1b0f0a', '#2f1d15', '#0c0604', '#4a3226']; let t = B(2, E(300, 420, 84, 30, '#2f1a12'), .5);
+    for (let i = 0; i < 1100; i++) { const u = R(-1, 1), y = 346 + (1 - u * u) * 92 * R(.5, 1.050); if (y < 416 && Math.abs(u) < .5) continue; t += fio(300 + u * 94, y, 90 - u * 20 + R(-25, 25), R(2, 6), 0, um(cor), R(.7, 1.300), .6); }
+    for (let i = 0; i < 300; i++) { const k = i % 2 ? 1 : -1, v = R(0, 1); t += fio(300 + k * (98 - v * 5), 220 + v * 90, 90 + k * 3 + R(-10, 10), R(12, 24), R(-3, 3), um(cor), R(1, 2), .85); }
+    for (let i = 0; i < 900; i++) { const k = i % 2 ? 1 : -1, u = R(0, 1), y = 368 + u * u * 34 + R(-9, 10) * (1 - u * .4); t += fio(300 + k * (3 + u * 56), y, k === 1 ? 26 + u * 34 + R(-8, 8) : 154 - u * 34 + R(-8, 8), R(20, 42), k * R(-8, -1), um(cor), R(1.200, 2.600), .92); }
+    t += lenco('#1c1c22', '#5d5d6a', '#000')(a);
+    return t + chapeu(.6, '#5a1512', '#6a6a72')(a);
+  },
+  defs: feltro('#45454c', '#26262b', '#0a0a0c')
+};
