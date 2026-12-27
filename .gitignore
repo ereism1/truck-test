@@ -1,6 +1,7 @@
-node_modules/
+node_modules
 *.jks
 *.keystore
 chave.txt
 __pycache__/
 .DS_Store
+deno.lock

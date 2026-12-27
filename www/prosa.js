@@ -131,7 +131,112 @@ const Prosa = (() => {
       r_riso: ['HAHAHA! Do que a gente tá rindo?', 'Ri mais alto que eu, quero ver!'],
       r_pergunta: ['Tenho tudo! Ou nada! Próxima pergunta!', 'Só respondo na presença do meu mate!', 'Sim! Não! Talvez! Truco!'],
       r_geral: ['Não entendi nada e concordo!', 'Fala, fala, que eu tô inventando uma resposta!', 'Isso é código? Tá sinalizando pra quem?', 'Bah, profundo. Joga!']
+    },
+    bento: {
+      inicio: ['Cheguei cantando e vou sair contando tento.', 'Rimo, bailo e jogo. Escolhe onde quer perder.', 'Puxa o banco, que a payada é longa.'],
+      envido: ['Meu ponto vem no compasso.', 'Canto baixo, que é romântico.', 'Um versinho de envido pra ti.'],
+      real: ['Agora com refrão!', 'Subi meio tom.', 'Esse é de encher salão.'],
+      falta: ['Falta o último verso, e é teu.', 'Tudo ou nada, que a gaita não espera.'],
+      flor: ['Três do mesmo naipe, trio afinado.', 'Trouxe flor. Onde tá a moça?'],
+      truco: ['Truco no dois por quatro!', 'Rimou com muito, rimou com tunda.', 'Quero ver tu dançar essa.'],
+      retruco: ['Bis! Bis!', 'Contracanto, tchê.'],
+      vale4: ['Final apoteótico!', 'Quatro, que nem as patas do baile.'],
+      quero: ['Aceito o convite pra dança.', 'Bora, que eu sei a letra.', '*Quero, caralho, e quero bis!'],
+      correu_truco: ['Perdi o compasso.', 'Vou tomar um ar lá fora.', '*Que merda de carta desafinada.'],
+      correu_envido: ['Fiquei sem rima.', 'Hoje só vim de acompanhamento.', '*Nem uma porra de um parzinho.'],
+      ganhou_envido: ['Aplausos, por favor.', 'Contado e cantado.', '*Chupa essa, que é de mel, porra!'],
+      perdeu_envido: ['Desafinei na conta.', 'Bonito, esse teu. Quem compôs?', '*Puta que pariu, por um ponto!'],
+      tu_correu_truco: ['Saiu do baile antes da valsa!', 'Correu sem pagar a copa!', '*Cagou no salão e saiu de fininho.'],
+      tu_correu_envido: ['Nem ouviu a segunda estrofe!', 'Tímido na conta, é?'],
+      tu_baralho: ['Fim de show pra ti.', 'Apagou a luz do salão?'],
+      ganhou_vaza: ['Essa foi no contrapé.', 'Primeira fila, por gentileza.', 'Olha o floreio!'],
+      perdeu_vaza: ['Deixei tu solar um pouco.', 'Tropecei na espora.', '*Ô carta de bosta.'],
+      parda: ['Dueto!', 'Empatou que nem par de botas.'],
+      ganhou_volta: ['E o povo pede mais!', 'Rima rica, tento no bolso.', '*É disso que o povo gosta, porra!'],
+      perdeu_volta: ['Verso manco. Acontece.', 'O gaiteiro me distraiu.', '*Caralho, que nota errada!'],
+      ganhou_flor: ['Meu buquê é maior.'], perdeu_flor: ['Murchou a minha.', '*Leva a flor e a porra do vaso.'],
+      demora: ['Dá tempo de eu compor um disco?', 'A gaita já cansou de esperar.', '*Joga, caralho, que o baile acaba!'],
+      estourou: ['Acabou a música!', 'Perdeu a entrada!'],
+      h_raiva: ['Agora a payada é séria.', '*Tu mexeu com o cantor errado, porra.'], h_mimo: ['Assim eu gravo um disco pra ti.', 'Continua, que eu faço a segunda voz.'],
+      r_desculpa: ['Desculpado. Mas vira verso.', 'Passou. Que nem moda ruim.'],
+      ganhou: ['Autógrafo só depois do carreteiro!', 'Essa vai virar milonga.'], perdeu: ['Perdi, mas com métrica.', '*Puta merda, me venceram no meu baile.'],
+      r_palavrao: ['Isso não rima com nada!', 'Boca suja e mão vazia.', '*Vai tomar no cu em dó maior!', '*Palavrão com melodia, caralho! Assim ó!'],
+      r_provoca: ['Bonito o verso. Copiou de quem?', 'Provocação boa tem rima.'], r_ladrao: ['Ladrão de corações, só.', '*Ladrão é o cacete, isso é ensaio!'],
+      r_medo: ['Medo eu tenho é de microfonia.', 'Correr? De bota nova? Nunca.'], r_mae: ['Mãe é verso sagrado.'], r_sorte: ['Sorte é ensaio que ninguém viu.'],
+      r_oi: ['Buenas e me espalho!', 'Oi! Já pediu a música?'], r_elogio: ['Assim eu coro. E eu corando ninguém vê.', 'Bondade tua. Continua.'],
+      r_riso: ['Ri no tempo certo, pelo menos.', 'Hahaha! Essa vai pro repertório.'], r_pergunta: ['Respondo cantando, e tu não vai gostar.', 'Pergunta pro gaiteiro.'],
+      r_geral: ['Isso dá uma milonga.', 'Fala mais, tô anotando a letra.', 'Bah. Profundo que nem poço.']
+    },
+    nena: {
+      inicio: ['Senta, meu filho. Já comeu? Já vai apanhar.', 'Trouxe bolinho. E um facão pra cortar.', 'Joga direitinho, que a vó tá de olho.'],
+      envido: ['Um pontinho de tricô.', 'A vó tem uns docinhos aqui.', 'Envido, meu anjo.'],
+      real: ['Agora com cobertura.', 'Real, que nem a coroa que me deve respeito.'],
+      falta: ['A vó vai limpar o prato.', 'Tudo, que eu durmo cedo.'],
+      flor: ['Do meu jardim, meu bem.', 'Colhi hoje cedinho.'],
+      truco: ['Olha o chinelo!', 'A vó tá pedindo com carinho. Por enquanto.', 'Truco, meu amor.'],
+      retruco: ['Não responde pra mais velha.', 'Agora de cinta.'],
+      vale4: ['Reza, meu filho.', 'Quatro netos, quatro tentos.'],
+      quero: ['Claro que a vó quer.', 'Vem cá, me dá esse truco.', '*Quero, seu merdinha. Com todo o amor.'],
+      correu_truco: ['Deixei a panela no fogo.', 'A vó tá sem os óculos.', '*Ai, que carta de merda, Deus me perdoe.'],
+      correu_envido: ['Hoje a vó só tem farelo.', 'Fica pra ti, tu tá magrinho.'],
+      ganhou_envido: ['Come tudinho.', 'A vó conta desde antes de ter número.', '*Toma, seu bostinha. Deus te abençoe.'],
+      perdeu_envido: ['Que bonitinho, sabe somar.', 'Vou contar pra tua mãe.', '*Puta que pariu. Desculpa, Nossa Senhora.'],
+      tu_correu_truco: ['Isso, foge que tá esfriando. Pega um casaco.', 'Medroso, mas educado.', '*Cagou nas fraldas, foi?'],
+      tu_correu_envido: ['Nem quis ver o que a vó fez?', 'Come antes de correr!'],
+      tu_baralho: ['Já vai? Leva um bolinho.', 'Cansou, meu anjo?'],
+      ganhou_vaza: ['Essa a vó guarda no avental.', 'Mais um pontinho no crochê.'],
+      perdeu_vaza: ['Pega, tu tá em fase de crescimento.', 'A vó deixou.', '*Merda. Digo, mel.'],
+      parda: ['Dividam direitinho.', 'Empate. Que coisa fofa.'],
+      ganhou_volta: ['Lavou, passou, ganhou.', 'Vai chorar? Tem lenço na gaveta.', '*A velha aqui é foda, meu filho.'],
+      perdeu_volta: ['Tá de castigo.', 'Vou lembrar disso no Natal.', '*Filho duma égua de carta!'],
+      ganhou_flor: ['A minha é regada todo dia.'], perdeu_flor: ['Pisou no meu canteiro.'],
+      demora: ['Meu filho, a vó tem oitenta e seis.', 'Já fiz meia manga de blusão.', '*Joga, cacete, que a novela começou!'],
+      estourou: ['Dormiu? Deixa que a vó cobre.', 'Tempo! Que nem bolo queimado.'],
+      h_raiva: ['Cadê meu chinelo?', '*Agora tu vai ver a velha puta da cara.'], h_mimo: ['Ai, que amor. Quer mais um bolinho?', 'Tu é o meu preferido. Não conta pros outros.'],
+      r_desculpa: ['A vó perdoa. O chinelo, não sei.', 'Dá um beijo aqui e joga.'],
+      ganhou: ['Quem lava a louça é quem perde!', 'A vó avisou. Agora come.'], perdeu: ['Tá fora do testamento.', '*Que merda! E eu ainda fiz bolinho.'],
+      r_palavrao: ['Vou lavar essa boca com sabão!', 'Olha a boca, que a vó ainda alcança a orelha.', '*Vai tomar no cu tu, meu anjo. E põe um casaco.', '*Aprendi essa em 1957, caralho. Inventa outra.'],
+      r_provoca: ['Que abusado! Puxou o avô.', 'Fala isso perto do chinelo.'], r_ladrao: ['Ladrona? A vó? Só de coração.', '*Eu roubo é tua orelha, seu bosta.'],
+      r_medo: ['Eu criei sete. Medo de quê?', 'Medo eu tenho é de corrente de ar.'], r_mae: ['Tua mãe merece ligação. Já ligou hoje?'], r_sorte: ['Sorte não, novena.'],
+      r_oi: ['Oi, meu amor! Tá magrinho!', 'Buenas! Limpou os pés?'], r_elogio: ['Ai, para. Fala mais.', 'Que guri bem criado!'],
+      r_riso: ['Ri, ri, que faz bem pra digestão.'], r_pergunta: ['Pergunta depois de comer.', 'A vó não ouviu. A vó nunca ouve essas.'],
+      r_geral: ['Que bom, meu anjo. Joga.', 'Fala mais alto, tô sem o aparelho.', 'Aham. E a namorada?']
+    },
+    lauro: {
+      inicio: ['Senta.', 'Atravessei a fronteira pra isso. Capricha.', 'Falo pouco. Ganho bastante.'],
+      envido: ['Declaro uns pontos.', 'Sem nota.', 'Passa ou não passa?'],
+      real: ['Mercadoria boa.', 'O preço subiu.'], falta: ['A carga inteira.', 'Tudo. Sem troco.'],
+      flor: ['Importada.', 'Essa veio de Rivera.'],
+      truco: ['Truco. Sem recibo.', 'Paga ou some.', 'Truco. Pensa bem.'],
+      retruco: ['Mais caro agora.', 'Tu que pediu.'], vale4: ['Última oferta.', 'Quatro. Tranca a porteira.'],
+      quero: ['Fechado.', 'Quero.', '*Quero, porra. Anda.'],
+      correu_truco: ['Hoje não compensa.', 'Mudou o turno da guarda.', '*Mercadoria de merda. Passo.'], correu_envido: ['Carga vazia.', 'Fica com o troco.'],
+      ganhou_envido: ['Conferido.', 'Entregue. Assina aqui.', '*Paga, caralho.'], perdeu_envido: ['Me passaram a perna.', '*Merda de balança viciada.'],
+      tu_correu_truco: ['Bom negócio pra mim.', 'Correu na alfândega.', '*Se borrou na barreira.'], tu_correu_envido: ['Nem abriu a caixa.', 'Assustou com o preço?'],
+      tu_baralho: ['Abandono de carga.', 'Boa viagem.'],
+      ganhou_vaza: ['Passou.', 'Uma do lado de cá.'], perdeu_vaza: ['Perda calculada.', '*Bosta.'], parda: ['Fronteira seca.', 'Metade pra cada lado.'],
+      ganhou_volta: ['Lucro.', 'Prazer em negociar.', '*É assim que se faz, porra.'], perdeu_volta: ['Anotado. Eu cobro depois.', '*Puta merda. Apreenderam tudo.'],
+      ganhou_flor: ['A tua não passa na inspeção.'], perdeu_flor: ['Falsificaram a minha.'],
+      demora: ['O caminhão tá ligado.', 'Tempo é mercadoria.', '*Anda logo, caralho.'], estourou: ['Prazo vencido.', 'Fechou a fronteira.'],
+      h_raiva: ['Tu não devia ter dito isso.', '*Agora a conta vem em dobro, porra.'], h_mimo: ['Te faço um desconto.', 'Gostei de ti. Problema teu.'],
+      r_desculpa: ['Aceito. Com juros.', 'Tá. Uma vez.'],
+      ganhou: ['Negócio encerrado.', 'Se perguntarem, tu nunca me viu.'], perdeu: ['Isso não aconteceu.', '*Puta que pariu. Fui assaltado.'],
+      r_palavrao: ['Guarda essa pra guarda.', 'Já ouvi pior em dois idiomas.', '*Vai à merda. Carajo.', '*Vai se foder. Sem nota fiscal.'],
+      r_provoca: ['Hm.', 'Late, late.'], r_ladrao: ['Comerciante.', '*Ladrão é o imposto, porra.'],
+      r_medo: ['Cruzei rio de noite. Joga.', 'Não trabalho com isso.'], r_mae: ['Não mete família no negócio.'], r_sorte: ['Logística.'],
+      r_oi: ['Buenas.', 'Ninguém te seguiu, né?'], r_elogio: ['Obrigado. Não espalha.', 'Hm. Bom.'],
+      r_riso: ['Não vi graça. Mas anotei.'], r_pergunta: ['Quem quer saber?', 'Sem comentários.'], r_geral: ['Hm.', 'Entendi. Não vi nada.', 'Fala menos. Joga mais.']
     }
+  };
+
+  /* o que o parceiro solta, qualquer um deles */
+  const PARCERIA = {
+    p_boa: ['Isso, parceir[o|a]!', 'Bah, que mão!', 'Assim eu até descanso.', 'Tu e eu contra o mundo!', '*Boa, caralho!', '*Que jogada do cacete!'],
+    p_ruim: ['Deixa comigo a próxima.', 'Calma, que eu tenho plano.', 'Tu viu o meu sinal?', 'A gente busca.', '*Puta merda, parceir[o|a]!'],
+    p_volta: ['Dá cá um abraço!', 'Feijão nosso!', 'Essa dupla vai longe.', '*Chupa, que é nossa, porra!'],
+    p_xinga: ['Tô do teu lado, criatura!', 'Xinga pra lá, não pra cá!', '*Mira nos outros, porra!'],
+    p_elogio: ['Fala isso pros de lá ouvirem.', 'Só jogo bem contigo.'],
+    p_geral: ['Fala baixo, que eles escutam.', 'Disfarça e joga.', 'Entendi. Acho.']
   };
 
   const RECADOS = [
@@ -145,7 +250,7 @@ const Prosa = (() => {
   /* saco de frases: só repete depois de usar todas */
   const sacos = {}, ultima = {};
   function pega(rival, k, boca) {
-    const todas = (FALAS[rival][k] || []).filter(t => boca || t[0] !== '*'); if (!todas.length) return '';
+    const todas = (PARCERIA[k] || FALAS[rival][k] || []).filter(t => boca || t[0] !== '*'); if (!todas.length) return '';
     const id = rival + k + boca; let l = sacos[id];
     if (!l?.length) {
       l = sacos[id] = todas.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
@@ -189,6 +294,10 @@ const Prosa = (() => {
     const m = tom(texto), tipo = m.perdao ? 'r_desculpa' : m.v > 0 && !/^(oi|ola|opa|buenas|bom dia|boa (tarde|noite))\b/.test(t) ? 'r_elogio' : (TIPOS.find(([, r]) => r.test(t)) || [m.v < 0 ? 'r_provoca' : 'r_geral'])[0];
     return { tom: m, fala: () => pega(rival, tipo, boca) };
   }
-  return { pega, responde, tom, RECADOS, genero, FALAS };
+    /* no online: o que não entra na mesa, e a versão com asterisco pra quem não quer ver palavrão */
+  const barra = texto => (SERIO.test(limpo(texto)) ? 'serio' : BARRADO.test(limpo(texto)) ? 'barrado' : '');
+  const SUJO = /\bput[ao]s?\b|caralh|porra|merda|bosta|cacete|\bcu\b|\bcuz|fod[aei]|\bfude|\bfdp\b|\bvsf\b|\bvtnc\b|\bpqp\b|arrombad|cag(ao|ou|ona)|desgrac/;
+  const limpa = texto => texto.split(/(\s+)/).map(p => (SUJO.test(limpo(p)) ? p[0] + '*'.repeat(Math.max(2, p.length - 1)) : p)).join('');
+  return { pega, responde, tom, barra, limpa, RECADOS, genero, FALAS };
 })();
 if (typeof module !== 'undefined') module.exports = Prosa;

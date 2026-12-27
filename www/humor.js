@@ -5,7 +5,10 @@ const Humor = (() => {
   const JEITO = {
     amancio: { pavio: .6, coracao: 1, raiva: ['Cismado', 'Fervendo'], mimo: ['De boa', 'Amolecido'], brio: 'Mordido' },
     zulmira: { pavio: .9, coracao: 1, raiva: ['Azeda', 'Gelada'], mimo: ['De boa', 'Amolecida'], brio: 'Mordida' },
-    nico: { pavio: 1.35, coracao: 1.2, raiva: ['Esquentado', 'Fervendo'], mimo: ['Faceiro', 'Se achando'], brio: 'Mordido' }
+    nico: { pavio: 1.35, coracao: 1.2, raiva: ['Esquentado', 'Fervendo'], mimo: ['Faceiro', 'Se achando'], brio: 'Mordido' },
+    bento: { pavio: .8, coracao: 1.1, raiva: ['Desafinado', 'Possesso'], mimo: ['Faceiro', 'Derretido'], brio: 'Mordido' },
+    nena: { pavio: .7, coracao: 1.3, raiva: ['Braba', 'De chinelo na mão'], mimo: ['Coruja', 'Derretida'], brio: 'Mordida' },
+    lauro: { pavio: .75, coracao: .7, raiva: ['Encarando', 'Perigoso'], mimo: ['Quase riu', 'Amigável'], brio: 'Cutucado' }
   };
   const novo = () => ({ raiva: 0, mimo: 0, brio: 0, ditos: [] });
 
@@ -28,6 +31,8 @@ const Humor = (() => {
     const { raiva: r, mimo: m, brio: b } = h, q = { ...base };
     if (rival === 'amancio') { q.impeto = .95 * r - .9 * m + .5 * b; q.blefe += .5 * r; q.prudencia -= .5 * r; q.erro = .06 * r; }
     else if (rival === 'zulmira') { q.impeto = .15 * r - .95 * m + .35 * b; q.blefe -= .1 * r + .25 * m; q.prudencia -= .35 * r; q.amostras = Math.round(base.amostras * (1 + 1.5 * r)); q.erro = 0; }
+    else if (rival === 'lauro') { q.impeto = .55 * r - .6 * m + .5 * b; q.blefe += .3 * r; q.prudencia -= .4 * r; q.erro = 0; }
+    else if (rival === 'nena') { q.impeto = .8 * r - .5 * m + .4 * b; q.blefe += .4 * r; q.prudencia += .2 * m - .4 * r; q.erro = .1 * r + .08 * m; }
     else { q.impeto = 1.15 * r + .45 * m + .7 * b; q.blefe += 1.1 * r + .7 * m; q.erro = .35 * r + .1 * m; }
     q.impeto = lim(q.impeto, -1, 1.4); q.blefe = Math.max(0, q.blefe); q.prudencia = lim(q.prudencia, 0, 1);
     return q;

@@ -6,6 +6,8 @@
   const instalado = nativo || matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
   const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+  $('legal').hidden = false;
+
   /* vibração */
   const FORCA = { carta: 12, truco: [30, 40, 60], tique: 18, ganha: [40, 50, 40, 50, 90] };
   if (nativo || (navigator.vibrate && matchMedia('(pointer:coarse)').matches)) {
@@ -22,7 +24,7 @@
     const App = window.capacitorExports.registerPlugin('App');
     App.addListener('backButton', () => {
       const d = [...document.querySelectorAll('dialog[open]')].at(-1);
-      if (d) d.close(); else if (!$('jogo').hidden) $('b-menu').click(); else App.exitApp();
+      if (d) d.close(); else if (!$('jogo').hidden) $('b-menu').click(); else if (!$('online').hidden) document.querySelector('#online .volta').click(); else App.exitApp();
     });
   }
 

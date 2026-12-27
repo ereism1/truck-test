@@ -1,20 +1,27 @@
 {
   "name": "truco-gauderio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Truco gaudério mano a mano para navegador, iPhone e Android",
-  "engines": { "node": ">=24" },
+  "description": "Truco gaudério mano a mano, duplas e trios, contra o computador ou online",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "www": "python3 oficina/monta_www.py",
-    "teste": "node testes/regras.js && node testes/ordem.js",
+    "www": "python3 oficina/monta_www.py && python3 oficina/monta_servidor.py",
+    "teste": "node testes/regras.js && node testes/ordem.js && node testes/turma.js && node testes/partida.js",
     "servir": "python3 -m http.server 8080 -d www",
-    "android": "npm run www && npx cap sync android"
+    "android": "npm run www && npx cap sync android",
+    "iphone": "npm run www && npx cap sync ios"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",
     "@capacitor/app": "^9.0.3",
     "@capacitor/core": "^9.2.1",
-    "@capacitor/haptics": "^9.0.0"
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/share": "^9.0.0"
   },
-  "devDependencies": { "@capacitor/cli": "^9.2.1" }
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  }
 }

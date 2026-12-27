@@ -58,7 +58,7 @@ h1,h2,h3{font-family:var(--t);font-weight:400;line-height:1.05;margin:0}
 #rival>#retrato{grid-area:1/1}#rival>#papo{grid-area:1/2}#rival>#verso{grid-area:1/3}
 #retrato{transition:border-color .4s,box-shadow .4s}#retrato[data-h=raiva]{border-color:#ff4a36;box-shadow:0 0 0 2px #5a0d0a,0 0 18px 3px #ff3a26b0}#retrato[data-h=mimo]{border-color:#7cc96a;box-shadow:0 0 0 2px #17401f,0 0 16px 2px #7cc96a90}#retrato[data-h=brio]{border-color:#ff9d2e;box-shadow:0 0 0 2px #5a2c08,0 0 16px 2px #ff9d2e90}
 #humor{grid-area:1/1;align-self:end;justify-self:center;z-index:3;margin-bottom:-7px;padding:1px 9px 2px;border-radius:9px;font:800 14px/1.25 "Alegreya Sans",sans-serif;white-space:nowrap;color:#fff;background:#b3241b;box-shadow:0 2px 5px #000a}#humor[data-h=mimo]{background:#23693a}#humor[data-h=brio]{background:#a85208}#humor.entra{animation:fala .25s cubic-bezier(.3,1.6,.6,1)}
-#rival h2{font-size:18px}
+#rival h2{font-size:18px;overflow:hidden;text-overflow:ellipsis}
 #rival p{margin:0;font-size:15px;opacity:.85;line-height:1.2}
 #verso{display:flex}
 #verso i{width:calc(var(--c)*.42);aspect-ratio:200/310;border-radius:6.5%/4.2%;margin-left:calc(var(--c)*-.2);background:url(img/c/verso.webp) center/100% 100%;box-shadow:0 2px 5px #000a}
@@ -99,7 +99,7 @@ h1,h2,h3{font-family:var(--t);font-weight:400;line-height:1.05;margin:0}
 .lado{background:#120804bd;border-radius:10px;padding:6px 10px;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;box-shadow:inset 0 2px 6px #000c,0 1px 0 #ffffff24}
 .lado strong{font:400 28px/1 var(--t);min-width:1.35em;text-align:right;color:var(--milho)}
 .lado h3{font:700 14px/1.2 "Alegreya Sans",sans-serif;display:flex;justify-content:space-between;gap:6px}
-.lado h3 span{font-weight:500;opacity:.8}@media(max-width:400px){.lado h3:has(em) span{display:none}}.lado h3 em{font:700 13px/1.25 "Alegreya Sans",sans-serif;color:var(--tinta);background:var(--milho);border-radius:4px;padding:0 5px;margin-left:5px}
+.lado h3 b{display:flex;overflow:hidden}.lado h3 b i{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lado h3 span{font-weight:500;opacity:.8;white-space:nowrap}@media(max-width:400px){.lado h3:has(em) span{display:none}}.lado h3 em{font:700 13px/1.25 "Alegreya Sans",sans-serif;color:var(--tinta);background:var(--milho);border-radius:4px;padding:0 5px;margin-left:5px}
 .feijoes{display:grid;grid-template-columns:repeat(8,1fr);gap:1px 2px;margin-top:2px;max-width:190px}
 .feijoes i{aspect-ratio:1.4;position:relative;background:radial-gradient(ellipse 34% 30% at 50% 55%,#0009 70%,#ffffff12 78%,#0000 92%)}
 .feijoes i.on{background:url(img/feijao.png) 0 0/400% 100%;scale:1.22}
@@ -232,7 +232,34 @@ kbd{display:none}
 <section id="acoes" aria-label="Cantos"><p id="aviso" role="status"></p><div id="botoes"></div></section>
 <section id="fim" hidden aria-label="Fim da volta"><h2 id="f-tit"></h2><p id="f-txt"></p><p id="f-prova" hidden></p><div id="mostra"></div><div class="dois"><button id="b-prox" class="canto forte">Próxima volta</button><button id="b-recado2" class="canto">Mandar recado</button></div></section>
 </main>
+<style>
+#online{min-height:100%;max-width:640px;margin:auto;padding:0 16px 28px}
+#online>header{display:grid;grid-template-columns:minmax(64px,1fr) auto minmax(64px,1fr);align-items:center;gap:8px;padding:8px 0 14px;position:sticky;top:0;z-index:3}
+#online>header h2{font-size:clamp(21px,5.6vw,30px);color:var(--claro);text-shadow:0 2px 0 #3a1d0a,0 3px 10px #000;text-align:center;outline:0;text-wrap:balance}
+.volta{min-height:44px;justify-self:start;font-weight:700;padding:0 6px 0 0;text-shadow:0 1px 3px #000}
+#online .corpo{display:grid;gap:12px}#online .corpo>h3{font-size:19px;margin-top:10px;text-shadow:0 1px 3px #000}
+.papel,dialog{color-scheme:light}.papel{background:var(--papel);color:var(--tinta);border-radius:14px;padding:16px;box-shadow:0 8px 18px #0008;font-size:17px}
+#online form.papel{display:grid;gap:14px}.papel p{margin:0}.papel a,dialog a{color:var(--pala2);font-weight:700}.miolo a{color:var(--milho);display:inline-block;padding:8px 2px}
+.campo{display:grid;gap:4px;font-weight:800}.campo input{min-height:50px;font:700 18px "Alegreya Sans",sans-serif;border:2px solid var(--tinta);border-radius:9px;background:#fffaf0;color:var(--tinta);padding:0 12px;width:100%}.campo input.grande{font:400 32px var(--t);letter-spacing:.18em;text-transform:uppercase;text-align:center;min-height:64px}
+.marca{display:flex;gap:10px;align-items:center;min-height:44px;line-height:1.25}.marca input{width:22px;height:22px;flex:none;accent-color:var(--pala)}
+.texto{font-weight:800;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px}.papel .texto{color:var(--pala2)}.texto.perigo{color:#ffb3a6;justify-self:center}
+#online .canto{min-height:52px;font-size:18px}.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tres.dois{grid-template-columns:1fr 1fr}.tres .canto{padding-inline:4px}
+.miolo{margin:0;text-align:center;font-size:17px;text-shadow:0 1px 3px #000;text-wrap:balance}
+.recado-erro{margin:0 0 12px;background:#7d1914;border:2px solid #ff8d78;border-radius:10px;padding:10px 14px;font-weight:700}
+.cara{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 3px #c9963f,0 3px 6px #0007}.cara.gd{width:92px;height:92px}
+.ficha{display:flex;gap:14px;align-items:center;text-align:left;width:100%}.ficha span{flex:1;line-height:1.25}.ficha b{display:block;font:400 22px/1.1 var(--t);overflow-wrap:anywhere}.ficha small{font-weight:800;font-size:15px;color:var(--pala2);text-decoration:underline;max-width:5em;text-align:right}
+.codigo{display:flex;align-items:center;gap:12px}.codigo span{font-weight:800}.codigo strong{font:400 32px/1 var(--t);letter-spacing:.1em;flex:1;color:var(--pala);user-select:all}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:10px}.times>div{background:#120804bd;border-radius:14px;padding:12px;border-top:4px solid #d9a53a}.times>div+div{border-color:#b3392c}.times h3{font-size:17px;text-align:center}.times ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}.times li,.times li button{display:grid;justify-items:center;gap:7px;text-align:center;width:100%;font-size:16px;overflow-wrap:anywhere}.times li>span,.times button span{width:52px;height:52px;border-radius:50%;border:2px dashed #ffe9c08a}.times .vago b{font-weight:600;opacity:.85}.times .tu .cara{box-shadow:0 0 0 4px #fff,0 3px 6px #0007}
+.lista{list-style:none;margin:0;padding:6px 12px}.lista button{display:flex;gap:12px;align-items:center;width:100%;min-height:60px;text-align:left;border-bottom:1px solid #26130d2b}.lista li:last-child button{border:0}.lista i{font:400 20px var(--t);color:var(--pala);width:1.7em}.lista .cara{width:40px;height:40px}.lista b{flex:1;overflow-wrap:anywhere}.lista span{font-weight:800}.lista .tu{background:#f6d67a;margin:0 -12px;padding:0 12px}
+.perfil{display:flex;gap:18px;align-items:center}.perfil>button{display:grid;justify-items:center;gap:8px;flex:none}.perfil small{font-weight:800;color:var(--pala2);text-decoration:underline}.perfil h3,.perfil h2{font-size:24px;margin:0;overflow-wrap:anywhere}.perfil .texto{display:block;padding:0;min-height:36px}
+.numeros{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:4px 0 10px;font-size:15px;line-height:1.2}.numeros strong{display:block;font:400 30px/1.1 var(--t);color:var(--pala)}
+#online table,#d-ficha table{width:100%;border-collapse:collapse;font-size:16px}#online td,#online table th,#d-ficha td,#d-ficha th{padding:7px 4px;border-bottom:1px solid #26130d2b;text-align:right;font-variant-numeric:tabular-nums}#online table th:first-child,#d-ficha th:first-child{text-align:left;font-weight:600}
+.bloq{list-style:none;margin:0;padding:0}.bloq li{display:flex;justify-content:space-between;align-items:center}
+#aviso-rede{position:fixed;left:50%;bottom:calc(18px + var(--sab));translate:-50% 0;z-index:50;width:max-content;max-width:calc(100vw - 32px);background:var(--papel);color:var(--tinta);font-weight:800;padding:12px 18px;border-radius:12px;box-shadow:0 0 0 2px var(--pala),0 8px 20px #000b;text-align:center}
+.duas{grid-template-columns:1fr 1fr!important;margin:0!important;background:#120804bd!important}.duas :checked+span{background:var(--papel)!important;color:var(--tinta)!important}.duas input{position:absolute;opacity:0}
+</style>
 <section id="online" hidden aria-label="Jogo online"></section>
+<p id="aviso-rede" role="status" hidden></p>
 
 <style>
 html:has(dialog[open]){overflow:hidden}
@@ -270,6 +297,7 @@ dialog table{width:100%;border-collapse:collapse;font-size:16px}dialog td,dialog
 .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .abas3{border:0;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#ecdab2;border-radius:11px;padding:4px}.abas3 input{position:absolute;opacity:0}.abas3 span{display:grid;place-items:center;min-height:44px;border-radius:8px;font-weight:800;cursor:pointer;text-align:center;line-height:1.05}.abas3 :checked+span{background:var(--pala);color:#fff}.abas3 :focus-visible+span{outline:3px solid var(--tinta)}
 #d-sinal div{display:flex;flex-wrap:wrap;gap:9px}#d-sinal h2{font-size:24px}
+#d-pagina{max-width:680px;line-height:1.5}#d-pagina .topo{position:sticky;top:-10px;margin:0;z-index:1}#pagina h1{font-size:28px;color:var(--pala)}#pagina li{margin:6px 0}
 #d-ajuste .opcao legend{margin-bottom:4px}
 #gente{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #gente label,.opcao label{cursor:pointer}
@@ -308,7 +336,7 @@ dialog table{width:100%;border-collapse:collapse;font-size:16px}dialog td,dialog
 <div class="conta" id="contas"></div>
 <h3>Quando dá empate</h3>
 <p>No envido e na flor, ganha quem é mão. Nas cartas, vaza empatada é parda: se a primeira empatar, a segunda decide; se empatar depois, vale quem fez a primeira. As três pardas, ganha o mão.</p>
-<h3>De onde vêm os valores</h3><p>Regulamento de Esportes Campeiros do MTG-RS, de 2024, adaptado pra jogo de dois. A partida oficial vai a 24 tentos; a nossa é de 15. Aqui não tem multa por canto errado: o jogo só te deixa cantar o que tu tem direito.</p></div>
+<h3>De onde vêm os valores</h3><p>Regulamento de Esportes Campeiros do MTG-RS, de 2024, com a mesma regra pro mano a mano, duplas e trios. A partida oficial vai a 24 tentos; a nossa é de 15. Aqui não tem multa por canto errado: o jogo só te deixa cantar o que tu tem direito.</p></div>
 <div id="f-treino" role="tabpanel" aria-labelledby="a-treino" hidden><div id="treino"><p id="placar-treino"></p><h3 id="pergunta"></h3><div id="escolhas"></div><p id="veredito" role="status"></p><button class="canto forte" id="b-outra">Próxima pergunta</button></div></div>
 </div></dialog>
 
@@ -319,10 +347,16 @@ dialog table{width:100%;border-collapse:collapse;font-size:16px}dialog td,dialog
 <dialog id="d-sinal" aria-labelledby="t-sinal"><h2 id="t-sinal">Sinal pro teu time</h2><p>Só eles veem, e só dá pra mostrar o que tu tem na mão.</p><div id="sinais"></div><p class="linha"><button class="canto fraco" id="x-sinal">Fechar</button></p></dialog>
 <dialog id="d-serio" aria-label="Pausa no jogo"><p id="serio"></p><p><a href="https://cvv.org.br">cvv.org.br</a> também atende por chat.</p><div class="linha"><button class="canto forte" id="x-serio">Fechar</button></div></dialog>
 
+<dialog id="d-pergunta" aria-label="Confirmação"><form method="dialog"><p></p><div class="linha"><button class="canto" value="sim"></button><button class="canto forte" value=""></button></div></form></dialog>
+<dialog id="d-ficha" aria-label="Jogador"></dialog>
+<dialog id="d-fora" aria-labelledby="t-fora"><h2 id="t-fora">Dormiu no ponto?</h2><p>Teu tempo acabou duas vezes seguidas, então o computador tá jogando por ti.</p><div class="linha"><button class="canto forte" id="b-voltei">Voltar pro jogo</button></div></dialog>
+<dialog id="d-embreve" aria-labelledby="t-embreve"><h2 id="t-embreve">Online vem aí</h2><p>Mano a mano, duplas e trios contra gente de verdade, com perfil e ranking. Falta só ligar o servidor.</p><p>Enquanto isso, os seis do bolicho te esperam no “Jogar”.</p><div class="linha"><button class="canto forte" id="x-embreve">Fechar</button></div></dialog>
+<dialog id="d-pagina" aria-label="Texto"><div class="linha topo"><span></span><button class="canto forte" id="x-pagina">Fechar</button></div><div id="pagina"></div></dialog>
 <dialog id="d-ajuste" aria-labelledby="t-ajuste"><h2 id="t-ajuste">Ajustes</h2>
 <fieldset class="opcao"><legend>Ritmo da partida</legend><label><input type="radio" name="ritmo" value="1.6" id="r-calmo">Calmo</label><label><input type="radio" name="ritmo" value="1" id="r-normal">Normal</label><label><input type="radio" name="ritmo" value=".45" id="r-ligeiro">Ligeiro</label></fieldset>
 <p>Tocar na mesa também adianta a fala do adversário.</p>
 <fieldset class="opcao"><legend>Prosa e som</legend><label><input type="checkbox" id="c-boca">Palavrões na mesa</label><label><input type="checkbox" id="c-som">Som das cartas e dos cantos</label><label id="l-vibra" hidden><input type="checkbox" id="c-vibra">Vibração</label></fieldset>
+<p id="legal" hidden><a href="regras.html" target="_blank" rel="noopener">Regras da mesa</a> · <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>
 <div class="linha"><button class="canto fraco" id="b-zera">Zerar vitórias e derrotas</button><button class="canto forte" id="b-pronto">Pronto</button></div></dialog>
 
 <script src="motor.js"></script>
@@ -332,5 +366,7 @@ dialog table{width:100%;border-collapse:collapse;font-size:16px}dialog td,dialog
 <script src="partida.js"></script>
 <script src="aprende.js"></script>
 <script src="jogo.js"></script>
+<script src="config.js"></script>
+<script src="online.js"></script>
 </body>
 </html>

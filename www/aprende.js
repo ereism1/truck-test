@@ -8,13 +8,17 @@ const Aprende = (() => {
 
   $('passos').innerHTML = [
     ['O objetivo', 'Chegar primeiro a 15 tentos, marcados com feijão. Cada volta vale 1 tento, e os cantos aumentam isso.', ''],
-    ['As três vazas', 'Cada um recebe três cartas. Vocês jogam uma cada, e a mais forte ganha a vaza. Quem ganhar duas das três leva a volta.', '3P 7C'],
+    ['As três vazas', 'Cada um recebe três cartas. Cada um joga uma, e a mais forte ganha a vaza. Quem ganhar duas das três leva a volta.', '3P 7C'],
     ['Quem é mão', 'O mão joga e canta primeiro, e ganha os empates. Troca a cada volta. A marca de “mão” aparece no placar.', ''],
     ['Envido', 'Aposta em quem tem mais pontos em cartas do mesmo naipe. Só dá pra cantar antes da tua primeira carta. O outro quer, corre ou aumenta com real envido ou falta envido. No fim da mão, quem ganhou mostra só as cartas que fazem os pontos.', '7E 6E'],
     ['Flor', 'Três cartas do mesmo naipe. Vale 3 tentos na hora e anula o envido. No fim, quem ganhou mostra as três.', '7O 5O 2O'],
     ['Truco', 'Aposta na força das cartas, a qualquer momento da tua vez. A volta passa a valer 2. Depois vem retruco (3) e vale quatro (4), sempre pra quem disse o último “quero”.', '1E 1P'],
     ['Um minuto por jogada', 'O relógio corre na tua vez. Se zerar, tu corre do canto pendente ou larga a carta mais fraca. Ele para no menu e enquanto tu consulta esta área.', ''],
     ['A língua também joga', 'Teus recados mexem com o adversário, e a plaquinha no retrato mostra o humor. Provocar faz topar mais truco, elogiar pode amolecer, ofensa pesada esquenta. Cada um reage do seu jeito, e o efeito vai passando a cada mão.', ''],
+    ['Duplas e trios', 'Os times sentam intercalados, e quem é do teu time tem o aro dourado. A roda anda pra direita, começando pelo mão. A maior carta da mesa leva a vaza pro time, e o maior envido entre todos leva o canto. Qualquer um do time desafiado pode responder: valeu o primeiro.', ''],
+    ['Sinais', 'Em time dá pra avisar o parceiro com o botão da piscadela. Só ele vê, e só dá pra mostrar o que tu tem de verdade. O que ele te mostrar fica escrito embaixo da foto dele.', ''],
+    ['Testa', 'Nos trios, a mão com todo mundo se alterna com três mãos de um contra um, cada um contra quem senta na frente. Quando um time fica a 6 tentos do fim, acaba a testa.', ''],
+    ['Flor em time', 'Cada flor do time vale 3. Se os dois lados têm flor e ela é querida, o time da maior leva 3 por flor na mesa.', ''],
     ['Blefar faz parte', 'Dá pra pedir truco com três cartas ruins. Se o outro correr, tu ganha os tentos sem mostrar nada. Quem corre do envido também não vê as cartas do outro.', '4C 4O 5P']
   ].map(([t, d, c]) => `<li><h3>${t}</h3><p>${d}</p>${c ? `<span>${mini(c)}</span>` : ''}</li>`).join('');
 

@@ -168,7 +168,7 @@ const Jogo = (() => {
   const lado = (w, rotulo) => {
     const n = v.pts[w], ant = vistos[w];
     const f = Array.from({ length: v.alvo }, (_, i) => `<i class="${i < n ? 'on' : ''}${i < n && i >= ant ? ' novo' : ''}" style="animation-delay:${Math.max(0, i - ant) * 60}ms"></i>`).join('');
-    return `<div class="lado"><strong>${n}</strong><div><h3><b>${esc(rotulo)}${v.mano % 2 === w ? '<em>mão</em>' : ''}</b><span>de ${v.alvo}</span></h3><div class="feijoes" aria-hidden="true">${f}</div></div></div>`;
+    return `<div class="lado"><strong>${n}</strong><div><h3><b><i>${esc(rotulo)}</i>${v.mano % 2 === w ? '<em>mão</em>' : ''}</b>${rotulo.length > 8 ? '' : `<span>de ${v.alvo}</span>`}</h3><div class="feijoes" aria-hidden="true">${f}</div></div></div>`;
   };
   const apelido = g => Partida.PERFIL[g.rival]?.curto || g.nome;
   const eles = () => (emTime() ? 'Eles' : apelido(G(outro())));
@@ -189,7 +189,7 @@ const Jogo = (() => {
       d.classList.toggle('mao', v.mano === p && !v.fim); d.classList.toggle('vez', !v.fim && v.vezDeles.includes(p) && !minhaVez()); d.classList.toggle('longe', !v.ativos.includes(p)); d.classList.toggle('fora', g.fora);
       d.querySelector('h3').textContent = apelido(g);
       const h = d.querySelector('.hm'); h.hidden = !g.humor; if (g.humor) { h.textContent = g.humor.nome; h.dataset.h = g.humor.cor; }
-      const s = v.sinais[p] || []; d.querySelector('.diz').textContent = g.saiu ? 'Saiu' : g.fora ? 'Ausente' : !v.ativos.includes(p) ? 'Espera' : s.length ? s.map(curtoSinal).join(', ') : nosso(p) ? (v.n === 4 ? 'Parceir' + (Partida.PERFIL[g.rival]?.fem ? 'a' : 'o') : 'Do teu time') : '';
+      const s = v.sinais[p] || []; d.querySelector('.diz').textContent = g.saiu ? 'Saiu' : g.fora ? 'Ausente' : !v.ativos.includes(p) ? 'Espera' : s.length ? s.map(curtoSinal).join(', ') : nosso(p) ? (v.n === 4 && g.rival ? 'Parceir' + (Partida.PERFIL[g.rival]?.fem ? 'a' : 'o') : 'Do teu time') : '';
     }
   }
   const quemLevou = w => (w === Motor.PARDA ? 'Parda' : emTime() ? (nosso(w) ? 'Nossa' : 'Deles') : w === v.p ? 'Tua' : fonte.online ? apelido(G(w)) : Partida.PERFIL[G(w).rival]?.fem ? 'Dela' : 'Dele');
@@ -281,12 +281,14 @@ const Jogo = (() => {
     const acabou = v.vencedor !== null, w = v.fim.venc, nos = w === eu(), quem = p => (p === eu() ? (emTime() ? 'Nós' : 'Tu') : emTime() ? 'Eles' : G(outro()).nome);
     $('f-tit').textContent = acabou ? (nos ? (emTime() ? 'Nós ganhamos a partida!' : 'Tu ganhou a partida!') : `${emTime() ? 'Eles levaram' : G(outro()).nome + ' levou'} a partida`)
       : nos ? (emTime() ? 'A volta é nossa' : 'A volta é tua') : emTime() ? 'A volta é deles' : `Volta ${fonte.online ? 'de' : Partida.PERFIL[G(outro()).rival].fem ? 'da' : 'do'} ${G(outro()).nome}`;
-    const linhas = [eu(), 1 - eu()].map(p => { const l = v.resumo.filter(x => x.p === p); return l.length ? `${quem(p)}: ${l.map(x => `${x.n} ${MOTIVO[x.motivo]}`).join(' e ')}` : ''; }).filter(Boolean);
+    const linhas = [eu(), 1 - eu()].map(p => { const l = v.resumo.filter(x => x.p === p && x.n); return l.length ? `${quem(p)}: ${l.map(x => `${x.n} ${MOTIVO[x.motivo]}`).join(' e ')}` : ''; }).filter(Boolean);
+    const largou = v.resumo.some(x => x.motivo === 'wo') && v.gente.find((g, p) => g.saiu && p !== v.p); if (largou) linhas.push(`${largou.nome} saiu da mesa`);
     $('f-txt').textContent = linhas.join(' · ') + (acabou ? `${linhas.length ? '. ' : ''}${v.pts[eu()]} a ${v.pts[1 - eu()]}.` : '');
     /* quem ganhou envido querido ou flor prova os pontos, e só com as cartas que contam; envido corrido não mostra nada */
     const t = v.prova;
     $('mostra').innerHTML = t ? t.cartas.map(c => Arte.carta(c)).join('') : ''; $('f-prova').hidden = !t;
     if (t) $('f-prova').textContent = `${nomeDe(t.p)} mostra ${t.tipo === 'flor' ? `a flor de ${t.n}` : `${t.n} de envido`}`;
+    $('b-recado2').hidden = acabou && !!fonte.online;
     const b = $('b-prox'); b.disabled = false; b.textContent = acabou ? (fonte.online ? 'Voltar pro salão' : 'Jogar de novo') : 'Próxima volta';
     if (fonte.online && !acabou) { let n = 9; const anda = () => { if (!b.disabled) b.textContent = `Próxima volta (${n})`; if (n-- <= 0) { clearInterval(conta); fonte.proxima(); } }; anda(); conta = setInterval(anda, 1000); }
   }
@@ -303,6 +305,7 @@ const Jogo = (() => {
     if (x.t === 'mao') { calaTodos(); nota = ''; dando = true; v = x.v; guarda(); return; }
     if (x.t === 'sinal') { v = x.v; roda(); if (p === v.p) { const s = v.sinais[p].at(-1); balao(p, '', `(sinal) ${dizSinal(s)}`); setTimeout(() => cala(p), 1500); } else { balao(p, '', dizSinal(v.sinais[p].at(-1))); await espera(900); cala(p); } return; }
     if (x.t === 'nada') { v = x.v; return; }
+    if (x.t === 'saiu') { const n = G(p).nome; v = x.v; roda(); estampa(`${n} saiu da mesa`, 'Aviso'); return; }
     if (p !== null && p !== undefined) cala(p);
     const deMim = p === v.p, de = deMim ? clicada : emTime() ? $('roda').querySelector(`[data-p="${p}"] .foto`)?.getBoundingClientRect() : ($('verso').lastElementChild?.getBoundingClientRect().width ? $('verso').lastElementChild : $('retrato')).getBoundingClientRect();
     v = x.v; guarda(); comandos(); clicada = null;
@@ -333,7 +336,7 @@ const Jogo = (() => {
       }
       else if (e.t === 'fimMao' || e.t === 'fimJogo') {
         const nos = e.p === eu();
-        voltas.push(v.resumo.map(y => `${y.p === eu() ? (emTime() ? 'Nós' : 'Tu') : eles()} +${y.n} ${MOTIVO[y.motivo]}`).join(', ')); guarda();
+        voltas.push(v.resumo.filter(y => y.n).map(y => `${y.p === eu() ? (emTime() ? 'Nós' : 'Tu') : eles()} +${y.n} ${MOTIVO[y.motivo]}`).join(', ')); guarda();
         if (e.t === 'fimJogo') { if (!fonte.online) { const q = retros[fonte.placar] ??= [0, 0]; q[nos ? 0 : 1]++; grava('truco-gauderio-retros', retros); } toca('ganha'); comenta(nos ? 'perdeu' : 'ganhou', 1, 0); }
         else if (x.t === 'baralho' || x.t === 'naoquero') { if (nosso(p)) comenta(x.t === 'baralho' ? 'tu_baralho' : 'tu_correu_truco', 1, 0); }
         else if (emTime() && Math.random() < .4) comenta(nos ? 'p_volta' : 'p_ruim', 1, 0);
@@ -362,7 +365,7 @@ const Jogo = (() => {
       return;
     }
     tudo();
-    if (v.fim) { desliga(); $('b-prox').focus({ preventScroll: true }); fonte.fim?.(); }
+    if (v.fim) { desliga(); $('b-prox').focus({ preventScroll: true }); }
     else if (fonte.online || minha) { liga(); if (minha && fonte.online) toca('vez'); }
   }
   function meu(a) {
@@ -437,6 +440,13 @@ const Jogo = (() => {
   for (const x of ['mesa', 'rival']) $(x).addEventListener('pointerdown', () => { if (ocupado) pula?.(); });
   $('roda').addEventListener('click', e => { const p = e.target.closest('.gente')?.dataset.p; if (p === undefined) return; if (ocupado) pula?.(); if (fonte.online && G(+p).id) fonte.ficha(G(+p).id); });
   $('retrato').addEventListener('click', () => { if (fonte?.online && v && !emTime() && G(outro()).id) fonte.ficha(G(outro()).id); });
+
+  /* regras, privacidade e afins abrem por cima do jogo: no app não existe outra aba */
+  document.addEventListener('click', async e => {
+    const a = e.target.closest('a[href$=".html"]'); if (!a || new URL(a.href).origin !== location.origin) return; e.preventDefault();
+    try { const d = new DOMParser().parseFromString(await (await fetch(a.href)).text(), 'text/html'); $('pagina').replaceChildren(...d.body.childNodes); if (!$('d-pagina').open) $('d-pagina').showModal(); $('d-pagina').scrollTop = 0; } catch { }
+  });
+  $('x-pagina').addEventListener('click', () => $('d-pagina').close());
 
   /* folha de recados */
   function abreProsa() {

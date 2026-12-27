@@ -1,0 +1,46 @@
+project_id = "truco-gauderio"
+
+[api]
+schemas = ["public"]
+max_rows = 100
+
+[db]
+major_version = 17
+
+[realtime]
+enabled = true
+
+[storage]
+enabled = true
+
+[auth]
+site_url = "https://ereism1.github.io/truck-test/"
+additional_redirect_urls = ["http://localhost:8123"]
+minimum_password_length = 8
+enable_anonymous_sign_ins = false
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+double_confirm_changes = true
+secure_password_change = false
+otp_length = 6
+otp_expiry = 3600
+max_frequency = "5s"
+
+[auth.rate_limit]
+email_sent = 100
+sign_in_sign_ups = 60
+token_verifications = 60
+
+[auth.email.template.confirmation]
+subject = "Teu código do Truco Gaudério"
+content_path = "./supabase/modelos/confirmar.html"
+
+[auth.email.template.recovery]
+subject = "Código pra trocar a senha do Truco Gaudério"
+content_path = "./supabase/modelos/senha.html"
+
+[functions.truco]
+enabled = true
+verify_jwt = false        # a própria função confere quem chamou

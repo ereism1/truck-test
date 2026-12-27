@@ -1,7 +1,9 @@
-/* Motor do Truco Gaudério (truco cego), mano a mano.
-   Não conhece tela nenhuma: só regras, pontuação e a cabeça dos adversários.
+/* Motor do Truco Gaudério (truco cego): mano a mano, duplas e trios.
+   Não conhece tela nem rede: só regras, pontuação e a cabeça dos jogadores do computador.
+   O mesmo arquivo roda no celular, no navegador e no servidor do online.
    Pontuação conforme o Regulamento de Esportes Campeiros do MTG-RS (2024); a partida aqui é de 15 tentos.
-   Naipes: E espadas, P paus, O ouros, C copas. Jogadores: 0 (você) e 1. */
+   Naipes: E espadas, P paus, O ouros, C copas.
+   Assentos 0..n-1 em volta da mesa; pares jogam contra ímpares (time = assento % 2). */
 const Motor = (() => {
   const NAIPES = ['E', 'P', 'O', 'C'];
   const NUMEROS = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
@@ -38,7 +40,7 @@ const Motor = (() => {
     return [m.find(c => branca(c) === n)];
   }
 
-  /* Quem levou a volta, dado o resultado das vazas. null = ainda não decidiu. */
+  /* Quem levou a volta, dado o time que fez cada vaza. null = ainda não decidiu. */
   function decide(r, mano) {
     if (r.length < 2) return null;
     const [a, b, c] = r;
@@ -52,35 +54,51 @@ const Motor = (() => {
   }
 
   /* ---------- partida ---------- */
-  const novoJogo = ({ alvo = 15, flor = true } = {}, rng = Math.random) => {
-    const s = { alvo, flor, pts: [0, 0], mano: rng() < 0.5 ? 0 : 1, volta: 0, vencedor: null };
+  const time = p => p % 2;
+  const novoJogo = ({ n = 2, alvo = 15, flor = true, testa = false } = {}, rng = Math.random) => {
+    if (![2, 4, 6].includes(n)) throw new Error('Mesa de 2, 4 ou 6');
+    const s = { n, alvo, flor, testa: testa && n === 6, pts: [0, 0], giro: Math.floor(rng() * n) % n, mano: 0, volta: 0, vencedor: null, par: null };
     novaMao(s, rng, true);
     return s;
   };
 
+  /* Trios alternam mão geral com a testa (cada um contra o seu oposto, três mãos seguidas),
+     até alguém ficar a 6 tentos do fim: daí em diante só mão geral. */
   function novaMao(s, rng = Math.random, primeira = false) {
     const b = baralho();
     for (let i = b.length - 1; i > 0; i--) {
       const j = Math.floor(rng() * (i + 1));
       [b[i], b[j]] = [b[j], b[i]];
     }
-    if (!primeira) s.mano = 1 - s.mano;
+    const eraTesta = s.par !== null;
+    if (eraTesta && s.par < 2) s.par++;
+    else {
+      if (!primeira) s.giro = (s.giro + 1) % s.n;
+      s.par = s.testa && !primeira && !eraTesta && s.alvo - Math.max(...s.pts) > 6 ? 0 : null;
+    }
+    const base = s.par === null ? s.giro : (s.giro + s.par) % s.n;
+    s.ativos = s.par === null ? Array.from({ length: s.n }, (_, i) => (base + i) % s.n) : [base, (base + 3) % s.n];
+    s.mano = base;
     s.volta++;
-    s.maos = [b.slice(0, 3), b.slice(3, 6)];
-    s.resta = [s.maos[0].slice(), s.maos[1].slice()];
-    s.mesa = [{ lider: s.mano, cartas: [null, null], venc: null }];
+    s.maos = Array.from({ length: s.n }, () => []);
+    s.ativos.forEach((p, i) => { s.maos[p] = b.slice(i * 3, i * 3 + 3); });
+    s.resta = s.maos.map(m => m.slice());
+    s.mesa = [vazaNova(s, s.mano)];
     s.vez = s.mano;
     s.nivel = 1;          // quanto vale o truco agora
-    s.quem = null;        // quem tem o "quero" (só ele pode aumentar)
+    s.quem = null;        // time que tem o "quero" (só ele pode aumentar)
     s.pend = null;        // canto esperando resposta
     s.susp = null;        // truco parado enquanto se resolve envido/flor
-    s.tento = null;       // {tipo, venc} depois que envido ou flor fechou
-    s.declarou = [null, null];
-    s.cantouFlor = [false, false];
+    s.tento = null;       // {tipo, venc (time), quem (assento)} depois que envido ou flor fechou
+    s.flores = null;      // assentos com flor cantada, por time
+    s.declarou = Array(s.n).fill(null);
+    s.cantouFlor = Array(s.n).fill(false);
+    s.sinais = Array.from({ length: s.n }, () => []);
     s.resumo = [];
     s.fim = null;
     return s;
   }
+  const vazaNova = (s, lider) => ({ lider, cartas: Array(s.n).fill(null), venc: null });
 
   const falta = s => s.alvo - Math.max(...s.pts);
   const valorEnvido = (s, cadeia) => cadeia.includes('falta')
@@ -89,23 +107,38 @@ const Motor = (() => {
   const recusaEnvido = cadeia => cadeia.length === 1
     ? 1
     : cadeia.slice(0, -1).reduce((t, x) => t + (x === 'real' ? 3 : 2), 0);
-  const recusaFlor = cadeia => (cadeia.length === 3 ? 6 : 4);
+  /* f = flores cantadas por time; w = time que leva. Uma contra uma: 6 querida, 4 ou 6 achicada. */
+  const totalFlor = f => 3 * (f[0].length + f[1].length);
+  const recusaFlor = (cadeia, f, w) => (cadeia.length === 3 ? totalFlor(f) : 3 * f[w].length + 1);
 
-  const quemAge = s => (s.fim ? null : s.pend ? 1 - s.pend.de : s.vez);
-  const naPrimeira = (s, p) => s.mesa.length === 1 && s.mesa[0].cartas[p] === null;
+  const seguinte = (s, p) => s.ativos[(s.ativos.indexOf(p) + 1) % s.ativos.length];
+  const naPrimeira = (s, p) => s.ativos.includes(p) && s.mesa.length === 1 && s.mesa[0].cartas[p] === null;
   const temFlor = (s, p) => s.flor && ehFlor(s.maos[p]);
+  const podeFlor = (s, p) => !s.tento && temFlor(s, p) && naPrimeira(s, p);
+
+  /* Quem pode agir agora. Num canto pendente, qualquer um do time desafiado responde, e o primeiro vale pelo time;
+     se alguém ali tem flor contra um envido, a palavra é dele. */
+  function quemPode(s) {
+    if (s.fim) return [];
+    if (!s.pend) return [s.vez];
+    const adv = s.ativos.filter(p => time(p) !== time(s.pend.de));
+    if (s.pend.tipo === 'flor') return adv.filter(p => s.flores[time(p)].includes(p));
+    if (s.pend.tipo === 'envido') { const f = adv.filter(p => podeFlor(s, p)); if (f.length) return f; }
+    return adv;
+  }
+  const quemAge = s => quemPode(s)[0] ?? null;
 
   function acoes(s, p) {
-    if (quemAge(s) !== p) return [];
-    const sobe = ultimo => ['envido', 'real', 'falta'].slice(['envido', 'real', 'falta'].indexOf(ultimo) + 1);
+    if (!quemPode(s).includes(p)) return [];
+    const ESC = ['envido', 'real', 'falta'], sobe = ultimo => ESC.slice(ESC.indexOf(ultimo) + 1);
     const cantos = () => {
       if (s.tento || !naPrimeira(s, p)) return [];
       if (temFlor(s, p)) return ['flor'];
-      return s.nivel === 1 ? ['envido', 'real', 'falta'] : [];
+      return s.nivel === 1 ? ESC : [];
     };
     let l;
     if (s.pend?.tipo === 'envido')
-      l = temFlor(s, p) ? ['flor', 'naoquero'] : ['quero', 'naoquero', ...sobe(s.pend.cadeia.at(-1))];
+      l = podeFlor(s, p) ? ['flor', 'naoquero'] : ['quero', 'naoquero', ...sobe(s.pend.cadeia.at(-1))];
     else if (s.pend?.tipo === 'flor') {
       const u = s.pend.cadeia.at(-1);
       l = ['quero', 'achico'];
@@ -116,62 +149,71 @@ const Motor = (() => {
       if (s.pend.para < 4) l.push('truco');
       l.push(...cantos());
     } else {
-      l = cantos();
-      if (s.nivel < 4 && (s.quem === null || s.quem === p)) l.push('truco');
-      l.push('baralho');
+      l = [...cantos()];
+      if (s.nivel < 4 && (s.quem === null || s.quem === time(p))) l.push('truco');
+      if (s.ativos.length === 2) l.push('baralho');      // em time ninguém larga a mão pelos outros
       return [...s.resta[p].map((_, i) => ({ t: 'carta', i })), ...l.map(t => ({ t }))];
     }
     return l.map(t => ({ t }));
   }
 
-  function marca(s, p, n, motivo, ev) {
+  function marca(s, w, n, motivo, ev) {
     if (s.vencedor !== null) return;
-    s.pts[p] = Math.min(s.alvo, s.pts[p] + n);
-    s.resumo.push({ p, n, motivo });
-    ev.push({ t: 'pontos', p, n, motivo });
-    if (s.pts[p] >= s.alvo) { s.vencedor = p; s.fim = { venc: p }; ev.push({ t: 'fimJogo', p }); }
+    s.pts[w] = Math.min(s.alvo, s.pts[w] + n);
+    s.resumo.push({ p: w, n, motivo });
+    ev.push({ t: 'pontos', p: w, n, motivo });
+    if (s.pts[w] >= s.alvo) { s.vencedor = w; s.fim = { venc: w }; ev.push({ t: 'fimJogo', p: w }); }
   }
 
-  function fechaMao(s, p, motivo, ev) {
-    marca(s, p, s.nivel, motivo, ev);
-    if (!s.fim) { s.fim = { venc: p }; ev.push({ t: 'fimMao', p }); }
+  function fechaMao(s, w, motivo, ev) {
+    marca(s, w, s.nivel, motivo, ev);
+    if (!s.fim) { s.fim = { venc: w }; ev.push({ t: 'fimMao', p: w }); }
   }
 
-  function fechaTento(s, tipo, venc, n, motivo, ev) {
-    s.tento = { tipo, venc };
+  function fechaTento(s, tipo, quem, n, motivo, ev) {
+    s.tento = { tipo, venc: time(quem), quem };
     s.pend = s.susp;
     s.susp = null;
-    marca(s, venc, n, motivo, ev);
+    marca(s, time(quem), n, motivo, ev);
   }
 
-  /* Mão canta primeiro; o outro só diz o número se for maior. Empate é da mão. */
-  function compara(s, f, ev) {
-    const m = s.mano, o = 1 - m, a = f(s.maos[m]), b = f(s.maos[o]);
-    ev.push({ t: 'canta', p: m, n: a });
-    s.declarou[m] = { igual: a };
-    if (b > a) { ev.push({ t: 'canta', p: o, n: b }); s.declarou[o] = { igual: b }; return o; }
-    ev.push({ t: 'boas', p: o });
-    s.declarou[o] = { ate: a };
-    return m;
+  /* A mão canta primeiro. Do time que está perdendo, fala o próximo que ganha do ponto na mesa;
+     se ninguém ganha, "são boas". Empate é de quem está mais perto da mão. */
+  function compara(s, f, quais, ev) {
+    const diz = p => { ev.push({ t: 'canta', p, n: f(s.maos[p]) }); s.declarou[p] = { igual: f(s.maos[p]) }; };
+    let b = 0; diz(quais[0]);
+    for (;;) {
+      const n = f(s.maos[quais[b]]), rivais = quais.map((_, i) => i).filter(i => time(quais[i]) !== time(quais[b]));
+      const i = rivais.find(k => !s.declarou[quais[k]] && (f(s.maos[quais[k]]) > n || (f(s.maos[quais[k]]) === n && k < b)));
+      if (i !== undefined) { b = i; diz(quais[i]); continue; }
+      const calados = rivais.map(k => quais[k]).filter(p => !s.declarou[p]);
+      for (const p of calados) s.declarou[p] = { ate: n };
+      if (calados.length) ev.push({ t: 'boas', p: calados[0] });
+      return quais[b];
+    }
   }
+  /* vencedor sem conversa: maior ponto, empate pela ordem da mão */
+  const maior = (s, f, quais) => quais.reduce((b, p) => (f(s.maos[p]) > f(s.maos[b]) ? p : b));
 
   function aplicar(s, p, a) {
     if (!acoes(s, p).some(x => x.t === a.t && (a.t !== 'carta' || x.i === a.i)))
       throw new Error('Jogada inválida: ' + a.t);
-    const ev = [], o = 1 - p, pend = s.pend;
+    const ev = [], eu = time(p), pend = s.pend;
 
     if (a.t === 'carta') {
       const c = s.resta[p].splice(a.i, 1)[0], v = s.mesa.at(-1);
       v.cartas[p] = c;
       ev.push({ t: 'carta', p, c });
-      if (v.cartas[o] === null) { s.vez = o; return ev; }
-      const d = forca(v.cartas[0]) - forca(v.cartas[1]);
-      v.venc = d > 0 ? 0 : d < 0 ? 1 : PARDA;
+      if (s.ativos.some(q => v.cartas[q] === null)) { s.vez = seguinte(s, p); return ev; }
+      const topo = Math.max(...s.ativos.map(q => forca(v.cartas[q])));
+      let q = v.lider; const donos = [];
+      for (let k = 0; k < s.ativos.length; k++, q = seguinte(s, q)) if (forca(v.cartas[q]) === topo) donos.push(q);
+      v.venc = donos.some(x => time(x) !== time(donos[0])) ? PARDA : donos[0];
       ev.push({ t: 'vaza', venc: v.venc });
-      const g = decide(s.mesa.map(x => x.venc), s.mano);
+      const g = decide(s.mesa.map(x => (x.venc === PARDA ? PARDA : time(x.venc))), time(s.mano));
       if (g !== null) { fechaMao(s, g, 'truco', ev); return ev; }
       s.vez = v.venc === PARDA ? v.lider : v.venc;
-      s.mesa.push({ lider: s.vez, cartas: [null, null], venc: null });
+      s.mesa.push(vazaNova(s, s.vez));
       return ev;
     }
 
@@ -183,69 +225,112 @@ const Motor = (() => {
     } else if (a.t === 'flor') {
       if (pend?.tipo === 'truco') s.susp = pend;
       s.pend = null;
-      s.cantouFlor[p] = true;
-      if (temFlor(s, o) && naPrimeira(s, o)) s.pend = { tipo: 'flor', de: p, cadeia: ['flor'] };
-      else fechaTento(s, 'flor', p, 3, 'flor', ev);
-    } else if (a.t === 'contraflor' || a.t === 'resto') {
-      s.cantouFlor[p] = true;
-      s.pend = { tipo: 'flor', de: p, cadeia: [...pend.cadeia, a.t] };
-    } else if (a.t === 'achico') {
-      s.cantouFlor[p] = true;
-      fechaTento(s, 'flor', o, recusaFlor(pend.cadeia), 'flor', ev);
+      const com = s.ativos.filter(q => podeFlor(s, q));
+      s.flores = [0, 1].map(w => com.filter(q => time(q) === w));
+      for (const q of s.flores[eu]) { s.cantouFlor[q] = true; if (q !== p) ev.push({ t: 'florjunto', p: q }); }
+      if (s.flores[1 - eu].length) s.pend = { tipo: 'flor', de: p, cadeia: ['flor'] };
+      else fechaTento(s, 'flor', maior(s, pontosFlor, s.flores[eu]), 3 * s.flores[eu].length, 'flor', ev);
+    } else if (['contraflor', 'resto', 'achico'].includes(a.t) || (a.t === 'quero' && pend.tipo === 'flor')) {
+      for (const q of s.flores[eu]) s.cantouFlor[q] = true;
+      if (a.t === 'achico') fechaTento(s, 'flor', maior(s, pontosFlor, s.flores[1 - eu]), recusaFlor(pend.cadeia, s.flores, 1 - eu), 'flor', ev);
+      else if (a.t === 'quero') {
+        const n = totalFlor(s.flores) + (pend.cadeia.includes('resto') ? falta(s) : 0);
+        fechaTento(s, 'flor', compara(s, pontosFlor, s.ativos.filter(q => s.flores[time(q)].includes(q)), ev), n, 'flor', ev);
+      } else s.pend = { tipo: 'flor', de: p, cadeia: [...pend.cadeia, a.t] };
     } else if (a.t === 'truco') {
       if (pend) s.nivel = pend.para;       // "quero" embutido no aumento
       s.pend = { tipo: 'truco', de: p, para: s.nivel + 1 };
     } else if (a.t === 'quero') {
-      if (pend.tipo === 'truco') { s.nivel = pend.para; s.quem = p; s.pend = null; }
-      else if (pend.tipo === 'envido') {
-        const n = valorEnvido(s, pend.cadeia);
-        fechaTento(s, 'envido', compara(s, pontosEnvido, ev), n, 'envido', ev);
-      } else {
-        s.cantouFlor[p] = true;
-        const n = 6 + (pend.cadeia.includes('resto') ? falta(s) : 0);
-        fechaTento(s, 'flor', compara(s, pontosFlor, ev), n, 'flor', ev);
-      }
+      if (pend.tipo === 'truco') { s.nivel = pend.para; s.quem = eu; s.pend = null; }
+      else { const n = valorEnvido(s, pend.cadeia); fechaTento(s, 'envido', compara(s, pontosEnvido, s.ativos, ev), n, 'envido', ev); }
     } else if (a.t === 'naoquero') {
-      if (pend.tipo === 'truco') { s.pend = null; fechaMao(s, o, 'correu', ev); }
-      else fechaTento(s, 'envido', o, recusaEnvido(pend.cadeia), 'envido não querido', ev);
-    } else if (a.t === 'baralho') fechaMao(s, o, 'correu', ev);
+      if (pend.tipo === 'truco') { s.pend = null; fechaMao(s, 1 - eu, 'correu', ev); }
+      else fechaTento(s, 'envido', pend.de, recusaEnvido(pend.cadeia), 'envido não querido', ev);
+    } else if (a.t === 'baralho') fechaMao(s, 1 - eu, 'correu', ev);
     return ev;
   }
 
-  /* ---------- adversários ----------
-     Só recebem a visão deles: as próprias cartas, a mesa e o que foi dito. */
-  const visao = (s, p) => ({
-    p, mao: s.resta[p].slice(), orig: s.maos[p].slice(),
-    jogadasOp: s.mesa.map(v => v.cartas[1 - p]).filter(Boolean),
-    nOp: s.resta[1 - p].length,
-    mesa: s.mesa.map(v => ({ lider: v.lider, cartas: v.cartas.slice(), venc: v.venc })),
-    pts: s.pts.slice(), alvo: s.alvo, flor: s.flor, nivel: s.nivel, quem: s.quem, mano: s.mano,
-    vez: s.vez, pend: s.pend, tento: s.tento,
-    declarouOp: s.declarou[1 - p], florOp: s.cantouFlor[1 - p], acoes: acoes(s, p)
-  });
-
-  function sorteios(v, qtd, rng) {
-    const vistas = [...v.orig, ...v.jogadasOp];
-    const resto = baralho().filter(c => !vistas.some(x => mesma(x, c)));
-    const boas = [], quaisquer = [];
-    for (let t = 0; t < 5000 && boas.length < qtd; t++) {
-      for (let i = 0; i < v.nOp; i++) {
-        const j = i + Math.floor(rng() * (resto.length - i));
-        [resto[i], resto[j]] = [resto[j], resto[i]];
-      }
-      const m = resto.slice(0, v.nOp), toda = [...v.jogadasOp, ...m];
-      if (quaisquer.length < qtd) quaisquer.push({ m, toda });
-      if (v.flor && ehFlor(toda) !== v.florOp && (v.florOp || v.jogadasOp.length)) continue;
-      if (v.declarouOp) {
-        const n = v.florOp ? pontosFlor(toda) : pontosEnvido(toda);
-        if (v.declarouOp.igual !== undefined ? n !== v.declarouOp.igual : n > v.declarouOp.ate) continue;
-      }
-      boas.push({ m, toda });
-    }
-    return boas.length > 5 ? boas : quaisquer;
+  /* ---------- sinais entre parceiros ----------
+     Só contam o que a pessoa tem de verdade, só o time vê, e na testa não vale (regulamento). */
+  function sinaisPossiveis(s, p) {
+    if (s.fim || s.ativos.length < 4 || !s.ativos.includes(p)) return [];
+    const m = s.resta[p], tem = (n, x) => m.some(c => c.n === n && (!x || c.s === x)), l = [];
+    for (const [n, x] of [[1, 'E'], [1, 'P'], [7, 'E'], [7, 'O']]) if (tem(n, x)) l.push(n + x);
+    if (tem(3)) l.push('3');
+    if (tem(2)) l.push('2');
+    if (!l.length && m.length) l.push('nada');
+    if (!s.tento && naPrimeira(s, p)) l.push(temFlor(s, p) ? 'flor' : 'envido');
+    return l.filter(k => !s.sinais[p].some(x => x.k === k));
+  }
+  function sinal(s, p, k) {
+    if (!sinaisPossiveis(s, p).includes(k)) throw new Error('Sinal inválido');
+    const x = { k }; if (k === 'envido') x.n = pontosEnvido(s.maos[p]); if (k === 'flor') x.n = pontosFlor(s.maos[p]);
+    s.sinais[p].push(x); return x;
   }
 
-  /* Vencedor da volta com os dois jogando certo, de cartas abertas. */
+  /* ---------- o que cada um enxerga ----------
+     É só isto que sai do servidor e só isto que o computador usa pra pensar. */
+  function visao(s, p) {
+    const eu = time(p), pode = quemPode(s), t = s.tento;
+    const prova = s.fim && t && (t.tipo === 'flor' || s.declarou[t.quem]?.igual !== undefined)
+      ? { p: t.quem, tipo: t.tipo, n: (t.tipo === 'flor' ? pontosFlor : pontosEnvido)(s.maos[t.quem]), cartas: cartasDosPontos(s.maos[t.quem], t.tipo === 'flor') } : null;
+    return {
+      p, n: s.n, ativos: s.ativos.slice(), par: s.par, testa: s.testa, mao: s.resta[p].slice(), orig: s.maos[p].slice(), nResta: s.resta.map(m => m.length),
+      mesa: s.mesa.map(v => ({ lider: v.lider, cartas: v.cartas.slice(), venc: v.venc })),
+      pts: s.pts.slice(), alvo: s.alvo, flor: s.flor, volta: s.volta, nivel: s.nivel, quem: s.quem, mano: s.mano,
+      vez: s.vez, pend: s.pend && { ...s.pend }, tento: t && { ...t }, flores: s.flores && s.flores.map((f, w) => f.filter(q => w === eu || s.cantouFlor[q]).length),
+      declarou: s.declarou.slice(), cantouFlor: s.cantouFlor.slice(),
+      sinais: s.sinais.map((x, q) => (time(q) === eu ? x.slice() : [])),
+      /* com canto pendente, só se sabe qual time responde: dizer quem entregaria flor escondida */
+      espera: pode.includes(p) ? [p] : [],
+      vezDeles: s.fim ? [] : (s.pend ? s.ativos.filter(q => time(q) !== time(s.pend.de)) : [s.vez]).filter(q => q !== p),
+      resumo: s.resumo.slice(), fim: s.fim, vencedor: s.vencedor, prova,
+      acoes: acoes(s, p), sinaisMeus: sinaisPossiveis(s, p)
+    };
+  }
+
+  /* ---------- como o computador pensa ---------- */
+  const jogadas = (v, q) => v.mesa.map(x => x.cartas[q]).filter(Boolean);
+
+  /* sorteia mãos possíveis pros outros, respeitando o que já se viu, se cantou e os sinais do parceiro */
+  function sorteios(v, qtd, rng) {
+    const outros = v.ativos.filter(q => q !== v.p), vistas = [...v.orig, ...outros.flatMap(q => jogadas(v, q))];
+    const resto = baralho().filter(c => !vistas.some(x => mesma(x, c)));
+    const dados = outros.map(q => {
+      const jog = jogadas(v, q), d = v.declarou[q], sinais = v.sinais[q] || [], sung = v.cantouFlor[q], env = sinais.find(x => x.k === 'envido');
+      const checaFlor = v.flor && (sung || jog.length > 0);
+      const ok = toda => {
+        if (checaFlor && ehFlor(toda) !== sung) return false;
+        if (env && pontosEnvido(toda) !== env.n) return false;
+        if (d) { const n = sung ? pontosFlor(toda) : pontosEnvido(toda); if (d.igual !== undefined ? n !== d.igual : n > d.ate) return false; }
+        return true;
+      };
+      const forte = sinais.filter(x => !['envido', 'flor', 'nada'].includes(x.k)).map(x => x.k);
+      return { q, jog, n: v.nResta[q], ok, forte, presa: (d ? 2 : 0) + (env ? 2 : 0) + (sung ? 3 : 0) + forte.length };
+    }).sort((a, b) => b.presa - a.presa);
+    const l = [];
+    for (let t = 0; t < qtd; t++) {
+      let pool = resto.slice(); const mao = {}, toda = {};
+      for (const d of dados) {
+        const certas = [];
+        for (const k of d.forte) {
+          const c = pool.find(x => (k.length > 1 ? `${x.n}${x.s}` === k : String(x.n) === k) && !certas.includes(x));
+          if (c && certas.length < d.n && !d.jog.some(x => (k.length > 1 ? `${x.n}${x.s}` === k : String(x.n) === k))) certas.push(c);
+        }
+        const livre = pool.filter(x => !certas.includes(x)), pega = d.n - certas.length; let m;
+        for (let k = 0, lim = d.presa ? 120 : 25; k < lim; k++) {
+          for (let i = 0; i < pega; i++) { const j = i + Math.floor(rng() * (livre.length - i)); [livre[i], livre[j]] = [livre[j], livre[i]]; }
+          m = [...certas, ...livre.slice(0, pega)];
+          if (d.ok([...d.jog, ...m])) break;
+        }
+        mao[d.q] = m; toda[d.q] = [...d.jog, ...m]; pool = pool.filter(x => !m.includes(x));
+      }
+      l.push({ mao, toda });
+    }
+    return l;
+  }
+
+  /* dois jogadores, cartas abertas, os dois jogando certo */
   function simula(h, t, lead, res, mano) {
     for (let i = 0; i < h[t].length; i++) if (joga(h, t, i, lead, res, mano) === t) return t;
     return 1 - t;
@@ -258,28 +343,57 @@ const Motor = (() => {
     return d !== null ? d : simula(h2, r === PARDA ? lead.p : r, null, res2, mano);
   }
 
+  /* em time: joga até o fim com um bom senso simples (mata com a menor que dá, poupa quando o parceiro já ganha) */
+  function escolhe(m, meu, topo, dono, res) {
+    const o = m.map((f, i) => [f, i]).sort((a, b) => a[0] - b[0]);
+    if (dono === null) return (res.length === 0 ? o.findLast(x => x[0] < 11 && x[0] > 7) || o.at(-1) : o.at(-1))[1];
+    if (dono === meu) return o[0][1];
+    const mata = o.find(x => x[0] > topo); if (mata) return mata[1];
+    if (dono !== PARDA && res[0] === meu) { const iguala = o.find(x => x[0] === topo); if (iguala) return iguala[1]; }
+    return o[0][1];
+  }
+  function termina(ordem, h, atual, lider, vez, res, mano, primeira) {
+    h = h.map(x => x && x.slice()); atual = atual.slice(); res = res.slice(); const n = ordem.length, i0 = ordem.indexOf(vez); let k = i0;
+    for (let guarda = 0; guarda < 20; guarda++) {
+      const p = ordem[k % n], meu = time(p); let topo = -1, dono = null;
+      for (const x of atual) if (x.f > topo) { topo = x.f; dono = time(x.p); } else if (x.f === topo && time(x.p) !== dono) dono = PARDA;
+      const i = primeira !== undefined && guarda === 0 ? primeira : escolhe(h[p], meu, topo, dono, res);
+      atual.push({ p, f: h[p].splice(i, 1)[0] }); k++;
+      if (atual.length < n) continue;
+      topo = Math.max(...atual.map(x => x.f)); const d = atual.filter(x => x.f === topo), parda = d.some(x => time(x.p) !== time(d[0].p));
+      res.push(parda ? PARDA : time(d[0].p)); const g = decide(res, mano); if (g !== null) return g;
+      if (!parda) lider = d[0].p; atual = []; k = ordem.indexOf(lider);
+    }
+    return mano;
+  }
+
+  /* prepara as contas de chance pra uma visão */
+  function contas(v, amostras, rng) {
+    const { p } = v, eu = time(p), am = sorteios(v, amostras, rng), at = v.mesa.at(-1), dupla = v.ativos.length > 2;
+    const res = v.mesa.filter(x => x.venc !== null).map(x => (x.venc === PARDA ? PARDA : time(x.venc))), meu = v.mao.map(forca), mano = time(v.mano);
+    let atual = []; if (at.venc === null) for (let q = at.lider, k = 0; k < v.ativos.length; k++, q = v.ativos[(v.ativos.indexOf(q) + 1) % v.ativos.length]) if (at.cartas[q]) atual.push({ p: q, f: forca(at.cartas[q]) });
+    const lead = atual[0] ? { p: time(atual[0].p), f: atual[0].f } : null;
+    const abre = x => { if (dupla) { const h = Array(v.n).fill(null); h[p] = meu; for (const q in x.mao) h[q] = x.mao[q].map(forca); return h; } const h = [null, null]; h[eu] = meu; for (const q in x.mao) h[time(+q)] = x.mao[q].map(forca); return h; };
+    const roda = (x, i) => (dupla ? termina(v.ativos, abre(x), atual, at.lider, i === undefined ? v.vez : p, res, mano, i) : i === undefined ? simula(abre(x), time(v.vez), lead, res, mano) : joga(abre(x), eu, i, lead, res, mano));
+    const parte = fn => am.filter(fn).length / am.length, meus = pontosEnvido(v.orig);
+    return {
+      volta: () => parte(x => roda(x) === eu),
+      carta: i => parte(x => roda(x, i) === eu),
+      envido: () => parte(x => { let b = null, n = -1; for (const q of v.ativos) { const y = q === p ? meus : pontosEnvido(x.toda[q]); if (y > n) { n = y; b = q; } } return time(b) === eu; })
+    };
+  }
+
   /* perfil: blefe 0..1, prudencia 0..1, amostras; impeto e erro vêm do humor (0 = normal) */
   function pensar(v, perfil, rng = Math.random) {
-    const { p } = v, o = 1 - p, pode = t => v.acoes.some(a => a.t === t), imp = perfil.impeto || 0;
-    const am = sorteios(v, perfil.amostras, rng), acaso = x => rng() < x;
-    const res = v.mesa.map(x => x.venc).filter(x => x !== null);
-    const atual = v.mesa.at(-1), lc = atual.cartas[atual.lider];
-    const lead = lc ? { p: atual.lider, f: forca(lc) } : null;
-    const meu = v.mao.map(forca);
-    const maos = m => (p === 0 ? [meu, m.map(forca)] : [m.map(forca), meu]);
-    const faltaMeu = v.alvo - v.pts[p], faltaDele = v.alvo - v.pts[o];
-
-    const chance = () => am.filter(x => simula(maos(x.m), v.vez, lead, res, v.mano) === p).length / am.length;
-    const e = pontosEnvido(v.orig);
-    const chanceEnvido = () => am.filter(x => {
-      const b = pontosEnvido(x.toda); return e > b || (e === b && v.mano === p);
-    }).length / am.length;
+    const { p } = v, eu = time(p), pode = t => v.acoes.some(a => a.t === t), imp = perfil.impeto || 0;
+    const ct = contas(v, perfil.amostras, rng), acaso = x => rng() < x;
+    const faltaMeu = v.alvo - v.pts[eu], faltaDele = v.alvo - v.pts[1 - eu], turma = v.ativos.length / 2;
 
     /* flor */
     if (pode('flor')) return { t: 'flor' };
     if (v.pend?.tipo === 'flor') {
-      const f = pontosFlor(v.orig) + (v.mano === p ? 1 : 0) - perfil.prudencia * 2, u = v.pend.cadeia.at(-1);
-      if (recusaFlor(v.pend.cadeia) >= faltaDele) return { t: 'quero' };
+      const f = pontosFlor(v.orig) + (v.mano === p ? 1 : 0) - perfil.prudencia * 2, cad = v.pend.cadeia, u = cad.at(-1), fl = v.flores;
+      if ((cad.length === 3 ? 3 * (fl[0] + fl[1]) : 3 * fl[1 - eu] + 1) >= faltaDele) return { t: 'quero' };
       if (u === 'flor') return { t: f >= 35 ? 'resto' : f >= 31 ? 'contraflor' : f >= 25 ? 'quero' : 'achico' };
       if (u === 'contraflor') return { t: f >= 35 ? 'resto' : f >= 28 ? 'quero' : 'achico' };
       return { t: f >= 33 ? 'quero' : 'achico' };
@@ -289,7 +403,7 @@ const Motor = (() => {
     if (v.pend?.tipo === 'envido') {
       const cad = v.pend.cadeia, nega = recusaEnvido(cad);
       const vale = cad.includes('falta') ? v.alvo - Math.max(...v.pts) : cad.reduce((t, x) => t + (x === 'real' ? 3 : 2), 0);
-      const q = chanceEnvido() - 0.1 - 0.1 * perfil.prudencia - 0.05 * (cad.length - 1) - (cad.at(-1) === 'falta' ? 0.08 : 0) + 0.14 * imp;
+      const q = ct.envido() - 0.1 - 0.1 * perfil.prudencia - 0.05 * (cad.length - 1) - (cad.at(-1) === 'falta' ? 0.08 : 0) + 0.14 * imp;
       if (nega >= faltaDele) return { t: pode('falta') ? 'falta' : 'quero' };
       if (q > 0.78 && pode('falta') && acaso(0.35)) return { t: 'falta' };
       if (q > 0.62 && pode('real') && acaso(0.7)) return { t: 'real' };
@@ -299,17 +413,17 @@ const Motor = (() => {
 
     /* cantar envido, na vez ou antes de responder o truco */
     if (pode('envido')) {
-      const q = chanceEnvido();
+      const q = ct.envido();
       if (faltaDele <= 2 && q > 0.4 && acaso(0.7)) return { t: 'falta' };
       if (q > 0.93 && acaso(0.25)) return { t: 'falta' };
       if (q > 0.8 && acaso(0.45)) return { t: 'real' };
       if (q > 0.55 + 0.1 * perfil.prudencia - 0.1 * imp && acaso(0.8 + 0.3 * Math.min(0, imp))) return { t: 'envido' };
-      if (acaso(perfil.blefe * 0.16)) return { t: acaso(0.25) ? 'real' : 'envido' };
+      if (acaso(perfil.blefe * 0.16 / turma)) return { t: acaso(0.25) ? 'real' : 'envido' };
     }
 
     /* resposta a truco */
     if (v.pend?.tipo === 'truco') {
-      const L = v.nivel, c = chance(), q = c - 0.06 - 0.1 * perfil.prudencia + 0.17 * imp;
+      const L = v.nivel, c = ct.volta(), q = c - 0.06 - 0.1 * perfil.prudencia + 0.17 * imp;
       if (L >= faltaDele) return { t: pode('truco') ? 'truco' : 'quero' };
       if (pode('truco') && v.pend.para < faltaMeu) {
         if (q > 0.72 && acaso(0.75)) return { t: 'truco' };
@@ -319,32 +433,29 @@ const Motor = (() => {
     }
 
     /* na vez: pedir truco, largar ou jogar carta */
-    const opcoes = v.mao.map((_, i) => ({
-      i, f: meu[i], q: am.filter(x => joga(maos(x.m), p, i, lead, res, v.mano) === p).length / am.length
-    }));
+    const opcoes = v.mao.map((c, i) => ({ i, f: forca(c), q: ct.carta(i) }));
     const topo = Math.max(...opcoes.map(x => x.q));
     if (pode('truco') && v.nivel < faltaMeu) {
-      const cedo = v.mesa.length === 1 ? 0.45 : 0.85;
+      const cedo = (v.mesa.length === 1 ? 0.45 : 0.85) / Math.sqrt(turma);
       if (topo > 0.64 + 0.08 * perfil.prudencia - 0.13 * imp && acaso(cedo * (1 + 0.5 * imp))) return { t: 'truco' };
-      if (topo < 0.4 && acaso(perfil.blefe * (v.mesa.length === 1 ? 0.1 : 0.3))) return { t: 'truco' };
+      if (topo < 0.4 && acaso(perfil.blefe * (v.mesa.length === 1 ? 0.1 : 0.3) / turma)) return { t: 'truco' };
     }
-    if (topo === 0 && v.mesa.length === 3 && v.nivel < faltaDele && acaso(0.6)) return { t: 'baralho' };
+    if (pode('baralho') && topo === 0 && v.mesa.length === 3 && v.nivel < faltaDele && acaso(0.6)) return { t: 'baralho' };
     if (acaso(perfil.erro || 0)) return { t: 'carta', i: Math.floor(rng() * opcoes.length) };
-    const boas = opcoes.filter(x => x.q >= topo - 0.025).sort((a, b) => a.f - b.f);
+    const boas = opcoes.filter(x => x.q >= topo - (turma > 1 ? 0.04 : 0.025)).sort((a, b) => a.f - b.f);
     return { t: 'carta', i: boas[0].i };
   }
 
-  /* chance de levar a volta e o envido, vista só com as próprias cartas */
-  function chances(v, rng = Math.random) {
-    const { p } = v, am = sorteios(v, 300, rng), at = v.mesa.at(-1), lc = at.cartas[at.lider], meu = v.mao.map(forca), e = pontosEnvido(v.orig);
-    const res = v.mesa.map(x => x.venc).filter(x => x !== null), lead = lc ? { p: at.lider, f: forca(lc) } : null, conta = fn => am.filter(fn).length / am.length;
-    return {
-      volta: conta(x => simula(p === 0 ? [meu, x.m.map(forca)] : [x.m.map(forca), meu], v.vez, lead, res, v.mano) === p),
-      envido: conta(x => { const b = pontosEnvido(x.toda); return e > b || (e === b && v.mano === p); })
-    };
+  /* chance do teu time levar a volta e o envido, vista só com o que tu enxerga */
+  const chances = (v, rng = Math.random) => { const c = contas(v, 300, rng); return { volta: c.volta(), envido: c.envido() }; };
+
+  /* acabou o tempo: corre do canto pendente ou larga a carta mais fraca */
+  function noTempo(s, p) {
+    const l = acoes(s, p), corre = l.find(a => a.t === 'naoquero' || a.t === 'achico');
+    return corre || { t: 'carta', i: s.resta[p].reduce((m, c, i, r) => (forca(c) < forca(r[m]) ? i : m), 0) };
   }
   const posicao = c => 15 - forca(c);     // 1 = a mais forte, 14 = a mais fraca
 
-  return { baralho, cartasDosPontos, chances, posicao, forca, ehFlor, pontosFlor, pontosEnvido, decide, novoJogo, novaMao, acoes, aplicar, quemAge, temFlor, visao, pensar, falta, valorEnvido, PARDA };
+  return { baralho, time, cartasDosPontos, chances, posicao, forca, ehFlor, pontosFlor, pontosEnvido, decide, novoJogo, novaMao, acoes, aplicar, quemAge, quemPode, temFlor, sinal, sinaisPossiveis, visao, pensar, noTempo, falta, valorEnvido, recusaEnvido, PARDA };
 })();
 if (typeof module !== 'undefined') module.exports = Motor;

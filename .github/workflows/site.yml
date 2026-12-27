@@ -12,7 +12,7 @@ jobs:
     environment: { name: github-pages, url: "${{ steps.pub.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v7
-      - run: node testes/regras.js && node testes/ordem.js
+      - run: npm run teste
       - run: python3 oficina/monta_www.py
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

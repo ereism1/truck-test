@@ -1,0 +1,29 @@
+# Sobe um Supabase de verdade dentro do GitHub e joga partidas inteiras nele.
+name: Online
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/**', 'jogo/**', 'testes/online/**', '.github/workflows/online.yml']
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: online, cancel-in-progress: true }
+jobs:
+  joga:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: python3 oficina/monta_servidor.py
+      - run: npx --yes supabase@3.8.0 start -x studio,imgproxy,vector,logflare,postgres-meta
+      - name: Joga
+        working-directory: testes/online
+        run: |
+          npm i --no-save --no-audit --no-fund @supabase/supabase-js@2.121.0
+          (cd ../.. && npx supabase@3.8.0 status -o env) > /tmp/env; set -a; . /tmp/env; set +a
+          URL_SB="$API_URL" CHAVE="${PUBLISHABLE_KEY:-$ANON_KEY}" CORREIO="${MAILPIT_URL:-${INBUCKET_URL:-http://127.0.0.1:54324}}" node api.mjs 2>&1 | tee /tmp/saida.txt; R=${PIPESTATUS[0]}
+          echo "::notice::$(tail -c 900 /tmp/saida.txt | tr '\n' '~')"; exit $R
+      - if: failure()
+        run: |
+          for c in $(docker ps -a --format '{{.Names}}' | grep -E 'edge|auth|db|realtime'); do echo "::notice title=$c::$(docker logs --tail 25 $c 2>&1 | tr '\n' '~' | tail -c 1800)"; done

@@ -24,3 +24,8 @@ if AND:
     q=f'{AND}/mipmap-{d}';os.makedirs(q,exist_ok=True);n=int(48*k);a=int(108*k)
     redondo(cheio,.2).resize((n,n),R).save(f'{q}/ic_launcher.png');redondo(masc,.5).resize((n,n),R).save(f'{q}/ic_launcher_round.png')
     frente.resize((a,a),R).save(f'{q}/ic_launcher_foreground.png');fundo.convert('RGB').resize((a,a),R).save(f'{q}/ic_launcher_background.png')
+IOS=os.path.join(AQUI,'../ios/App/App/Assets.xcassets')
+if os.path.isdir(IOS):
+  cheio.convert('RGB').save(f'{IOS}/AppIcon.appiconset/AppIcon-512@2x.png')
+  t=Image.new('RGB',(2732,2732),(44,22,16));i=redondo(cheio,.2).resize((620,620),R);t.paste(i,(1056,1056),i)
+  for f in('','-1','-2'): t.save(f'{IOS}/Splash.imageset/splash-2732x2732{f}.png')
