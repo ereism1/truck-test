@@ -1,12 +1,15 @@
 # Truco Gaudério
 
-Truco gaudério mano a mano. Roda no navegador, instala no iPhone e no Android e joga sem internet.
+Truco gaudério mano a mano, em duplas e em trios. Roda no navegador, instala no iPhone e no Android, joga sem internet contra o computador e online contra outras pessoas.
 
 - `jogo/` é o código do jogo. Mexe aqui.
 - `www/` é gerada a partir de `jogo/` (`npm run www`). É o site e também o miolo do app.
-- `android/` é o projeto Android (Capacitor).
+- `android/` e `ios/` são os projetos dos apps (Capacitor).
+- `supabase/` é o servidor do online: banco, função que apita o jogo e modelos de e-mail.
 - `oficina/` tem os programas que desenham cartas, retratos, texturas e ícones.
-- `testes/` confere as regras e os 1.560 duelos entre as cartas.
+- `testes/` confere as regras, as partidas inteiras e, em `testes/online/`, o servidor.
+
+**Pra ligar o online: [ONLINE.md](ONLINE.md). Pra chegar nas lojas: [LOJAS.md](LOJAS.md).**
 
 ## 1. Pôr no ar e instalar no iPhone e no Android
 
