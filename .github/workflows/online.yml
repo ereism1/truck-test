@@ -27,3 +27,4 @@ jobs:
       - if: failure()
         run: |
           for c in $(docker ps -a --format '{{.Names}}' | grep -E 'edge|auth|db|realtime'); do echo "::notice title=$c::$(docker logs --tail 25 $c 2>&1 | tr '\n' '~' | tail -c 1800)"; done
+          echo "::notice title=correio::$(docker logs $(docker ps --format '{{.Names}}' | grep auth) 2>&1 | grep -iE 'template|mail.*(err|fail)' | cut -c1-260 | tail -8 | tr '\n' '~')"

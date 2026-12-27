@@ -9,7 +9,9 @@ let feitos = 0; const ok = (c, m) => { A(c, m); feitos++; }, etapa = m => consol
 async function codigo(email) {
   if (!CORREIO) return (await (await fetch(`${URL_}/teste/codigo?email=${email}`)).json()).codigo;
   for (let i = 0; i < 240; i++) { const l = await (await fetch(`${CORREIO}/api/v1/search?query=${encodeURIComponent('to:' + email)}`)).json(); if (l.messages?.length) { const m = await (await fetch(`${CORREIO}/api/v1/message/${l.messages[0].ID}`)).json(); const c = (m.Text + m.HTML).match(/\b\d{6,8}\b/); if (c) return c[0]; } await espera(250); }
-  throw Error('sem e-mail');
+  const l = await (await fetch(`${CORREIO}/api/v1/messages?limit=20`)).json(), achou = await (await fetch(`${CORREIO}/api/v1/search?query=${encodeURIComponent('to:' + email)}`)).json();
+  const m = achou.messages?.[0] && await (await fetch(`${CORREIO}/api/v1/message/${achou.messages[0].ID}`)).json();
+  throw Error(`sem código pra ${email}: ${l.messages?.map(x => x.To[0].Address + ' [' + x.Subject + ']').join(', ')} | dele: ${m ? m.Text.replace(/\s+/g, ' ').slice(0, 200) : 'nada'}`);
 }
 class Jogador {
   constructor(nome) { this.nome = nome; this.email = `${nome}@teste.exemplo.com`.toLowerCase(); this.sb = createClient(URL_, CHAVE, { auth: { persistSession: false } }); this.lances = []; this.recados = []; this.vistas = []; }
