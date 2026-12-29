@@ -133,11 +133,14 @@ const Online = (() => {
   /* ---------- tempo real ---------- */
   async function escuta() {
     if (canal) return; await sb.realtime.setAuth();
+    /* espera a conexão abrir: é o primeiro aparelho do dia que cria a caixa de avisos no servidor. Sem resposta em 5 s, segue e a tela consulta de tempo em tempo */
+    let abriu; const pronto = new Promise(r => { abriu = r; setTimeout(r, 5000); });
     canal = sb.channel(`jogador:${eu.id}`, { config: { private: true } })
       .on('broadcast', { event: 'sala' }, m => chegaSala(m.payload))
       .on('broadcast', { event: 'lance' }, m => recebe(m.payload))
       .on('broadcast', { event: 'recado' }, m => { if (partida && m.payload.sala === partida.id) Jogo.chegou(m.payload.p, m.payload.texto); })
-      .subscribe(s => { if (s === 'SUBSCRIBED' && partida) sincroniza(); });
+      .subscribe(s => { if (s === 'SUBSCRIBED' && partida) sincroniza(); if (s !== 'CLOSED') abriu(); });
+    await pronto;
   }
   function solta() { clearInterval(bate); clearInterval(partida?.vigia); partida = null; sala = null; if (canal) { sb.removeChannel(canal); canal = null; } }
 
