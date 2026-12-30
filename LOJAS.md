@@ -20,5 +20,5 @@
 
 ## O que pode dar errado
 - **Palavrão ligado de fábrica.** A classificação vai pra 18 anos e é o ponto mais provável de reclamação da Apple. Se recusarem, o caminho é sair desligado: em `jogo/jogo.js`, troca `boca: true` por `boca: false`.
-- **Contato.** As páginas apontam pro GitHub. Antes de enviar, troca por um e-mail só do jogo.
+- **Contato.** gaudtruck@gmail.com, já nas páginas de regras e privacidade. Alguém precisa ler essa caixa.
 - **Truco não é aposta aqui.** Não tem dinheiro nem prêmio. Deixa isso claro nos formulários.

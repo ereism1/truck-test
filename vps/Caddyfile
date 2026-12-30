@@ -1,0 +1,27 @@
+# Site do Truco Gaudério. O Caddy tira e renova sozinho o certificado do https.
+# O instala.sh troca DOMINIO pelo endereço de verdade.
+www.DOMINIO {
+	redir https://DOMINIO{uri} permanent
+}
+
+DOMINIO {
+	root * /srv/truco/site
+	encode zstd gzip
+
+	# a pasta vem do git: o histórico não é página
+	@git path /.git /.git/*
+	respond @git 404
+
+	file_server
+
+	# o navegador sempre pergunta se tem versão nova; se não tem, usa a que já baixou
+	header Cache-Control "no-cache"
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		# só roda código do próprio site e só conversa com o servidor do online
+		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://uilpuqmiupviczezkcze.supabase.co; connect-src 'self' https://uilpuqmiupviczezkcze.supabase.co wss://uilpuqmiupviczezkcze.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+	}
+}
