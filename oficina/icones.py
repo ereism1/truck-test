@@ -3,14 +3,14 @@ import asyncio,os,sys
 from playwright.async_api import async_playwright
 from PIL import Image,ImageDraw
 AQUI=os.path.dirname(os.path.abspath(__file__));OUT=sys.argv[1];AND=sys.argv[2] if len(sys.argv)>2 else ''
-CARTAS='<img class="a" src="../jogo/img/c/1P.webp" style="width:{w}px;transform:rotate(15deg);margin-left:{d}px"><img class="a" src="../jogo/img/c/1E.webp" style="width:{w}px;transform:rotate(-9deg);margin-left:-{d}px">'
+CARTAS=''.join('<img class="a" src="../jogo/img/c/12%s.webp" style="width:{w}px;transform:rotate(%sdeg);margin-left:calc({d}px*%s)">'%x for x in(('P',21,1.4),('E',7,.45),('C',-7,-.45),('O',-21,-1.4)))
 async def m():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox','--allow-file-access-from-files'])
     g=await b.new_page(viewport={'width':1024,'height':1024});await g.goto('file://'+AQUI+'/icone.html')
     async def foto(nome,w,fundo=True,cartas=True):
       await g.evaluate("([h,f])=>{document.getElementById('c').innerHTML=h;document.getElementById('f').hidden=!f;document.getElementById('f').style.display=f?'':'none'}",[CARTAS.format(w=w,d=int(w*.17)) if cartas else '',fundo]);await g.wait_for_timeout(400);await g.screenshot(path=f'/tmp/{nome}.png',omit_background=True)
-    await foto('cheio',455);await foto('masc',385);await foto('frente',280,fundo=False);await foto('fundo',0,cartas=False);await b.close()
+    await foto('cheio',375);await foto('masc',300);await foto('frente',225,fundo=False);await foto('fundo',0,cartas=False);await b.close()
 asyncio.run(m())
 op=lambda n:Image.open(f'/tmp/{n}.png').convert('RGBA')
 def redondo(im,raio):

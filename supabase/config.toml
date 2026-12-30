@@ -34,11 +34,11 @@ sign_in_sign_ups = 60
 token_verifications = 60
 
 [auth.email.template.confirmation]
-subject = "Teu código do Truco Gaudério"
+subject = "Teu código do Quatro Reis"
 content_path = "./supabase/modelos/confirmar.html"
 
 [auth.email.template.recovery]
-subject = "Código pra trocar a senha do Truco Gaudério"
+subject = "Código pra trocar a senha do Quatro Reis"
 content_path = "./supabase/modelos/senha.html"
 
 [functions.truco]

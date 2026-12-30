@@ -1,6 +1,6 @@
-# Truco Gaudério
+# Quatro Reis
 
-Truco gaudério mano a mano, em duplas e em trios. Roda no navegador, instala no iPhone e no Android, joga sem internet contra o computador e online contra outras pessoas.
+Truco gaúcho mano a mano, em duplas e em trios. Roda no navegador, instala no iPhone e no Android, joga sem internet contra o computador e online contra outras pessoas.
 
 - `jogo/` é o código do jogo. Mexe aqui.
 - `www/` é gerada a partir de `jogo/` (`npm run www`). É o site e também o miolo do app.

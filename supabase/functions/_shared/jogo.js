@@ -1,6 +1,6 @@
 // @ts-nocheck
 // Gerado por oficina/monta_servidor.py. Mexe em jogo/, não aqui.
-/* Motor do Truco Gaudério (truco cego): mano a mano, duplas e trios.
+/* Motor do truco gaúcho (truco cego): mano a mano, duplas e trios.
    Não conhece tela nem rede: só regras, pontuação e a cabeça dos jogadores do computador.
    O mesmo arquivo roda no celular, no navegador e no servidor do online.
    Pontuação conforme o Regulamento de Esportes Campeiros do MTG-RS (2024); a partida aqui é de 15 tentos.

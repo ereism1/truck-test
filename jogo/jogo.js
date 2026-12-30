@@ -530,7 +530,7 @@ const Jogo = (() => {
   addEventListener('resize', () => { if (v && !$('jogo').hidden && emTime()) $('roda').querySelectorAll('.fala:not([hidden])').forEach(encaixa); });
 
   $('gente').innerHTML = Object.entries(Partida.PERFIL).map(([k, r]) => `<label><input type="radio" name="rival" id="r-${k}" value="${k}">${Arte.retrato(k)}<span><b>${r.nome}</b>${JEITO[k][1]}</span></label>`).join('');
-  $('leque').innerHTML = ['7O', '1P', '1E', '7E'].map(x => Arte.carta(Arte.de(x))).join('');
+  $('leque').innerHTML = ['12O', '12C', '12E', '12P'].map(x => Arte.carta(Arte.de(x))).join('');
 
   const abre = d => {
     const x = d?.P ? d : guardado(); if (x?.P?.s && x.P.s.alvo === ALVO) salvo = { voltas: [], prosa: [], ...x };

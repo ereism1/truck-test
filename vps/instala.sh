@@ -15,7 +15,7 @@ runuser -u truco -- env HOME=/srv/truco /usr/local/bin/truco-atualiza
 
 cat > /etc/systemd/system/truco-atualiza.service <<'S'
 [Unit]
-Description=Busca a versao nova do Truco Gauderio
+Description=Busca a versao nova do Quatro Reis
 After=network-online.target
 Wants=network-online.target
 [Service]
@@ -30,7 +30,7 @@ PrivateTmp=yes
 S
 cat > /etc/systemd/system/truco-atualiza.timer <<'S'
 [Unit]
-Description=Procura versao nova do Truco Gauderio a cada 2 minutos
+Description=Procura versao nova do Quatro Reis a cada 2 minutos
 [Timer]
 OnBootSec=1min
 OnUnitActiveSec=2min

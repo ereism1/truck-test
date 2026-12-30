@@ -1,4 +1,4 @@
-# Site do Truco Gaudério. O Caddy tira e renova sozinho o certificado do https.
+# Site do Quatro Reis. O Caddy tira e renova sozinho o certificado do https.
 # O instala.sh troca DOMINIO pelo endereço de verdade.
 www.DOMINIO {
 	redir https://DOMINIO{uri} permanent

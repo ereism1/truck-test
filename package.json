@@ -2,7 +2,7 @@
   "name": "truco-gauderio",
   "version": "1.1.0",
   "private": true,
-  "description": "Truco gaudério mano a mano, duplas e trios, contra o computador ou online",
+  "description": "Quatro Reis: truco gaúcho mano a mano, duplas e trios, contra o computador ou online",
   "engines": {
     "node": ">=24"
   },
