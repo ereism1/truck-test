@@ -40,6 +40,13 @@ const Jogo = (() => {
     const gente = v.gente.map((_, q) => q).filter(q => q !== v.p && !G(q).rival), resto = livres.filter(x => x !== minha);
     return resto[gente.indexOf(p) % resto.length] || 'nico';
   }
+  /* todo comentário sai com um "hm". Palavrão atrás de palavrão da mesma pessoa vai ficando mais brabo; frase limpa acalma */
+  let braveza = {};
+  function resmunga(p, txt) {
+    if (!txt) return; const j = Prosa.jeito(txt), b = braveza[p] || 0;
+    braveza[p] = j.k === 'bravo' ? Math.min(3, b + j.peso) : Math.max(0, b - 1);
+    Som.hm(vozDe(p), j.k, braveza[p]);
+  }
   const vozes = () => [...new Set(v.gente.map((_, p) => vozDe(p)))];
   const CANTO = e => (e.t === 'truco' ? ['truco', 'retruco', 'vale4'][e.nivel + (e.sobre === 'truco' ? 2 : 1) - 2] : e.t === 'quero' && e.sobre === 'flor' ? (e.cadeia.length === 1 ? 'flor' : 'quero') : { florjunto: 'flor', achico: 'naoquero' }[e.t] || e.t);
 
@@ -84,7 +91,7 @@ const Jogo = (() => {
   }
   async function fala(e) {
     const t = texto(e); if (!t) return;
-    balao(e.p, ...t); if (e.t === 'truco') vibra('truco'); Som.canta(vozDe(e.p), CANTO(e));
+    balao(e.p, ...t); if (e.t === 'truco') vibra('truco'); Som.canta(vozDe(e.p), CANTO(e)); if (t[1]) resmunga(e.p, t[1]);
     await espera(e.p !== v.p ? 900 + t[1].length * 14 : 550);
   }
   function cala(p) { const el = elBalao(p); if (el) el.hidden = true; if (p !== v.p && !emTime()) $('quemsou').style.visibility = ''; }
@@ -95,7 +102,7 @@ const Jogo = (() => {
     if (fonte.online || Math.random() > chance) return;
     const p = quem ?? sorteia(robos(!k.startsWith('p_'))); if (p === undefined) return;
     const t = Prosa.pega(G(p).rival, k, prefs.boca); if (!t) return;
-    balao(p, '', t); if (segura) await espera((700 + t.length * 20) * segura);
+    balao(p, '', t); resmunga(p, t); if (segura) await espera((700 + t.length * 20) * segura);
   }
 
   /* blefe resolvido: quem blefou ri de si, e alguém do outro lado não perdoa */
@@ -159,20 +166,20 @@ const Jogo = (() => {
     txt = txt.trim().slice(0, 80); if (!txt || !v) return;
     const b = Prosa.barra(txt);
     if (b === 'serio') { $('serio').textContent = Prosa.responde('amancio', txt, false).serio; $('d-serio').showModal(); return; }
-    if (fonte.online) { if (b) return estampa(barrado(), 'Aviso'); registra('Tu', txt, true); estampa(txt, 'Tu'); return fonte.manda(txt); }
+    if (fonte.online) { if (b) return estampa(barrado(), 'Aviso'); registra('Tu', txt, true); estampa(txt, 'Tu'); resmunga(v.p, txt); return fonte.manda(txt); }
     const c = ++conversa, solta = ms => new Promise(f => setTimeout(f, ms)), deles = robos(true), amigos = robos(false); if (!deles.length) return;
     const quem = sorteia(deles), rv = G(quem).rival, r = Prosa.responde(rv, txt, prefs.boca);
-    if (!b) { registra('Tu', txt, true); estampa(txt, '', 0); }
+    if (!b) { registra('Tu', txt, true); estampa(txt, '', 0); resmunga(v.p, txt); }
     const virou = b ? {} : fonte.ouve(txt, r.tom); v.gente = fonte.visao().gente; guarda();
     leitura = Date.now() + 2600;
     await solta(b ? 200 : 1000); if (c !== conversa || $('jogo').hidden) return;
     const cheio = Object.keys(virou).find(q => virou[q] === 'raiva' || virou[q] === 'mimo'), palpite = !b && !cheio && amigos.length && r.tom.v && Math.random() < .25;
     const p = cheio ?? (palpite ? sorteia(amigos) : quem), qr = G(p).rival;
-    const resp = b ? r.barrado : palpite ? Prosa.pega(qr, r.tom.v < 0 ? 'p_xinga' : 'p_elogio', prefs.boca) : (cheio && Prosa.pega(qr, 'h_' + virou[p], prefs.boca)) || r.fala(); pintaHumor(); registra(G(p).nome, resp); balao(+p, '', resp);
+    const resp = b ? r.barrado : palpite ? Prosa.pega(qr, r.tom.v < 0 ? 'p_xinga' : 'p_elogio', prefs.boca) : (cheio && Prosa.pega(qr, 'h_' + virou[p], prefs.boca)) || r.fala(); pintaHumor(); registra(G(p).nome, resp); balao(+p, '', resp); resmunga(+p, resp);
     await solta(2600); if (c === conversa) $('recado').hidden = true;
   }
   /* recado que chegou de outra pessoa pela internet */
-  function chegou(p, txt) { if (!v || $('jogo').hidden) return; if (!prefs.boca) txt = Prosa.limpa(txt); registra(G(p).nome, txt); balao(p, '', txt); toca('fala'); const el = elBalao(p); clearTimeout(el.some); el.some = setTimeout(() => { if (el.textContent === txt) cala(p); }, 5000); }
+  function chegou(p, txt) { if (!v || $('jogo').hidden) return; resmunga(p, txt); if (!prefs.boca) txt = Prosa.limpa(txt); registra(G(p).nome, txt); balao(p, '', txt); toca('fala'); const el = elBalao(p); clearTimeout(el.some); el.some = setTimeout(() => { if (el.textContent === txt) cala(p); }, 5000); }
 
   /* ---------- desenho ---------- */
   const foto = (g, classe = '') => (g.rival ? Arte.retrato(g.rival) : `<img class="${classe}" src="${Arte.gente(g)}" alt="" width="256" height="256" draggable="false">`);
@@ -403,7 +410,7 @@ const Jogo = (() => {
   }
   /* abre a mesa com uma fonte nova (ou retomada) */
   function entra(f, d = {}) {
-    geracao++; ocupado = enviando = andando = false; fila = []; fonte = f; v = f.visao(); vistos = d.voltas ? v.pts.slice() : [0, 0]; voltas = d.voltas || []; prosa = d.prosa || []; nota = ''; zera = true; dando = !d.voltas;
+    geracao++; ocupado = enviando = andando = false; fila = []; fonte = f; v = f.visao(); vistos = d.voltas ? v.pts.slice() : [0, 0]; voltas = d.voltas || []; prosa = d.prosa || []; nota = ''; zera = true; dando = !d.voltas; braveza = {};
     conversa++; $('recado').hidden = true; desliga(); $('roda').innerHTML = ''; calaTodos();
     if (!emTime()) { const g = G(outro()); $('retrato').innerHTML = foto(g); $('nome').textContent = g.nome; $('jeito').textContent = g.rival ? JEITO[g.rival][0] : g.saiu ? 'Saiu da mesa' : ''; }
     mostra('jogo'); guarda();
@@ -434,7 +441,7 @@ const Jogo = (() => {
 
   /* ---------- menu ---------- */
   function mostra(tela) { for (const t of ['menu', 'jogo', 'online']) $(t).hidden = t !== tela; scrollTo(0, 0); }
-  function para() { geracao++; ocupado = andando = enviando = false; fila = []; conversa++; $('recado').hidden = true; desliga(); clearInterval(conta); pula?.(); }
+  function para() { if (fonte && !$('jogo').hidden) Som.troca(); geracao++; ocupado = andando = enviando = false; fila = []; conversa++; $('recado').hidden = true; desliga(); clearInterval(conta); pula?.(); }
   function menu() {
     if (fonte?.online && !$('jogo').hidden) return fonte.sair();
     para(); mostra('menu'); guarda();

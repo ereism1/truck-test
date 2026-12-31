@@ -28,8 +28,11 @@ self.addEventListener('install', e => e.waitUntil(caches.open(VERSAO).then(c => 
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('truco-') && k !== VERSAO).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.open(VERSAO).then(c => c.match(e.request, { ignoreSearch: true })).then(r => r || fetch(e.request)));
+  e.respondWith(caches.open(VERSAO).then(c => c.match(e.request, { ignoreSearch: true })).then(r => r || fetch(e.request).then(n => {
+    if (n.status === 200 && /\\/sons\\/milonga\\d/.test(e.request.url)) { const copia = n.clone(); caches.open(VERSAO).then(c => c.put(e.request, copia)).catch(() => {}); }      // as outras milongas ficam guardadas depois da primeira vez
+    return n;
+  })));
 });
-'''%(v,json.dumps(['./']+l)))
+'''%(v,json.dumps(['./']+[f for f in l if not re.search(r'sons/milonga\d',f)])))
   print('www pronto:',len(l),'arquivos, versão',v)
 main()

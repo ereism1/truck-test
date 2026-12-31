@@ -392,7 +392,17 @@ const Prosa = (() => {
     /* no online: o que não entra na mesa, e a versão com asterisco pra quem não quer ver palavrão */
   const barra = texto => (SERIO.test(limpo(texto)) ? 'serio' : BARRADO.test(limpo(texto)) ? 'barrado' : '');
   const SUJO = /\bput[ao]s?\b|caralh|porra|merda|bosta|cacete|\bcu\b|\bcuz|fod[aei]|\bfude|\bfdp\b|\bvsf\b|\bvtnc\b|\bpqp\b|arrombad|cag(ao|ou|ona)|desgrac/;
+  /* que "hm" combina com a frase: brabo no palavrão, normal no elogio e no papo comum, irônico no ditado e na provocação */
+  const SUJAS = new Set([FALAS, { PARCERIA }].flatMap(x => Object.values(x)).flatMap(x => Object.values(x)).flat().filter(t => t[0] === '*').concat(RECADOS.filter(([, sujo]) => sujo).flatMap(([, , l]) => l.map(t => '*' + t))).flatMap(t => [genero(t, false), genero(t, true)]).map(t => t.slice(1)));
+  const DITOS = new Set(Object.values(FALAS).flatMap(x => Object.entries(x)).filter(([k]) => !/^(r_elogio|r_oi|r_desculpa|h_mimo)$/.test(k)).flatMap(([, l]) => l).concat(RECADOS.filter(([n]) => n !== 'Na boa').flatMap(([, , l]) => l)).flatMap(t => [genero(t, false), genero(t, true)]));
+  const DITADO = /que nem |mais \S+ (do )?que |quem nao |nao ta morto|butia|cusco|guaipeca|barbaridade|bem capaz|palanque|cavalo|porteira|abriu do pala/;
+  function jeito(texto) {
+    const m = mede(texto), t = limpo(texto);
+    if (SUJAS.has(texto) || SUJO.test(t)) return { k: 'bravo', peso: m.v < 0 && m.peso === 3 ? 2 : 1 };
+    if (m.v > 0 && !DITOS.has(texto)) return { k: 'normal' };
+    return { k: DITOS.has(texto) || m.v < 0 || DITADO.test(t) ? 'ironia' : 'normal' };
+  }
   const limpa = texto => texto.split(/(\s+)/).map(p => (SUJO.test(limpo(p)) ? p[0] + '*'.repeat(Math.max(2, p.length - 1)) : p)).join('');
-  return { pega, responde, tom, barra, limpa, RECADOS, genero, FALAS };
+  return { pega, responde, tom, barra, limpa, RECADOS, genero, FALAS, jeito };
 })();
 if (typeof module !== 'undefined') module.exports = Prosa;
