@@ -51,8 +51,8 @@ etapa('contas'); const T = await Promise.all(['Ana', 'Beto', 'Caio', 'Duda', 'Ev
 await recusa(b.rpc('salva_usuario', { p_usuario: a.nome.toUpperCase() }), /já tem dono/); await recusa(b.rpc('salva_usuario', { p_usuario: 'x' }), /3 a 16/); await recusa(b.rpc('salva_usuario', { p_usuario: 'admin_oi' }), /não dá/);
 { const s = createClient(URL_, CHAVE, { auth: { persistSession: false } }); ok((await s.auth.signInWithPassword({ email: a.email, password: 'errada-123' })).error); ok((await s.auth.signInWithPassword({ email: a.email, password: 'senha-boa-123' })).data.session); ok((await s.auth.verifyOtp({ email: a.email, token: '000000', type: 'recovery' })).error);
   ok((await s.auth.signUp({ email: a.email, password: 'outra-senha-123' })).error?.code === 'user_already_exists', 'e-mail repetido');
-  ok(!(await s.auth.resetPasswordForEmail(f.email)).error); const r = await s.auth.verifyOtp({ email: f.email, token: await codigo(f.email), type: 'recovery' }); ok(r.data.session, r.error?.message); ok(!(await s.auth.updateUser({ password: 'senha-nova-456' })).error);
-  ok((await s.auth.signInWithPassword({ email: f.email, password: 'senha-boa-123' })).error, 'senha velha'); ok((await s.auth.signInWithPassword({ email: f.email, password: 'senha-nova-456' })).data.session, 'senha nova'); }
+  const g = await new Jogador('Gabi_' + lote).cria(); ok(!(await s.auth.resetPasswordForEmail(g.email)).error); const r = await s.auth.verifyOtp({ email: g.email, token: await codigo(g.email), type: 'recovery' }); ok(r.data.session, r.error?.message); ok(!(await s.auth.updateUser({ password: 'senha-nova-456' })).error);
+  ok((await s.auth.signInWithPassword({ email: g.email, password: 'senha-boa-123' })).error, 'senha velha'); ok((await s.auth.signInWithPassword({ email: g.email, password: 'senha-nova-456' })).data.session, 'senha nova'); await recusa(g.pede('estado'), /precisa entrar/); await g.sb.removeAllChannels(); }
 
 etapa('trapaças'); {
   const anon = createClient(URL_, CHAVE, { auth: { persistSession: false } });
