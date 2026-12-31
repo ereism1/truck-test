@@ -14,11 +14,11 @@ const Jogo = (() => {
   const NOMES = ['', '', 'Truco', 'Retruco', 'Vale quatro'], MODOS = { 2: 'Mano a mano', 4: 'Duplas', 6: 'Trios' };
   const parado = matchMedia('(prefers-reduced-motion:reduce)'), largo = matchMedia('(min-width:860px) and (min-height:561px)'), deitado = matchMedia('(orientation:landscape) and (max-height:560px)');
   const le = (c, padrao) => { try { return { ...padrao, ...JSON.parse(localStorage.getItem(c)) }; } catch { return padrao; } }, grava = (c, x) => { try { localStorage.setItem(c, JSON.stringify(x)); } catch { } };
-  const prefs = le('truco-gauderio-prefs', { ritmo: 1, boca: true, som: false, vibra: true }), retros = le('truco-gauderio-retros', {});
+  const prefs = le('truco-gauderio-prefs', { ritmo: 1, boca: true, efeitos: true, musica: true, vozes: true, vibra: true }), retros = le('truco-gauderio-retros', {});
   const sorteia = l => l[Math.floor(Math.random() * l.length)];
 
   /* v = o que eu enxergo da partida; fonte = de onde vêm os lances */
-  let v = null, fonte = null, ocupado = false, enviando = false, vistos = [0, 0], voltas = [], prosa = [], geracao = 0, audio, nota = '', dando = false, fila = [], andando = false;
+  let v = null, fonte = null, ocupado = false, enviando = false, vistos = [0, 0], voltas = [], prosa = [], geracao = 0, nota = '', dando = false, fila = [], andando = false;
   const emTime = () => v.n > 2, nosso = p => p % 2 === v.p % 2, eu = () => v.p % 2, rel = p => (p - v.p + v.n) % v.n;
   const G = p => v.gente[p], nomeDe = p => (p === v.p ? 'Tu' : G(p).nome), outro = () => 1 - v.p, minhaVez = () => v.espera.includes(v.p) && v.acoes.length > 0;
   /* toda pausa passa por aqui: respeita o ritmo e pode ser pulada com um toque na mesa */
@@ -26,22 +26,22 @@ const Jogo = (() => {
   const espera = ms => new Promise(r => { const t = setTimeout(r, ms * prefs.ritmo * (fila.length > 3 ? .4 : 1)); pula = () => { clearTimeout(t); r(); }; });
 
   /* ---------- som ---------- */
+  const vibra = tipo => { if (prefs.vibra) dispatchEvent(new CustomEvent('truco:lance', { detail: tipo })); };     // o app nativo escuta e vibra
   function toca(tipo) {
-    if (prefs.vibra) dispatchEvent(new CustomEvent('truco:lance', { detail: tipo }));     // o app nativo escuta e vibra
-    if (!prefs.som) return;
-    try {
-      audio ??= new AudioContext();
-      const t = audio.currentTime, g = audio.createGain(); g.connect(audio.destination);
-      if (tipo === 'carta') {
-        const b = audio.createBuffer(1, audio.sampleRate * .07, audio.sampleRate), d = b.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 4;
-        const n = audio.createBufferSource(); n.buffer = b; g.gain.value = .5; n.connect(g); n.start();
-      } else (tipo === 'truco' ? [196, 262, 330] : tipo === 'ganha' ? [330, 392, 523] : tipo === 'tique' ? [880] : tipo === 'vez' ? [523, 659] : [294, 247]).forEach((f, i) => {
-        const o = audio.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.connect(g); o.start(t + i * .1); o.stop(t + i * .1 + .16);
-        g.gain.setValueAtTime(.16, t); g.gain.linearRampToValueAtTime(0, t + .5);
-      });
-    } catch { }
+    vibra(tipo);
+    Som.toca(tipo);
   }
+  const ajustaSom = () => Som.ajusta({ efeitos: prefs.efeitos, musica: prefs.musica, vozes: prefs.vozes });
+  /* cada um com a sua voz: os do bolicho têm a própria; tu e a gente do online pegam uma que esteja livre na mesa */
+  function vozDe(p) {
+    if (G(p).rival) return G(p).rival;
+    const livres = Som.VOZES.filter(x => !v.gente.some(g => g.rival === x)), minha = ['lauro', 'nico', 'bento', 'amancio'].find(x => livres.includes(x)) || 'lauro';
+    if (p === v.p) return minha;
+    const gente = v.gente.map((_, q) => q).filter(q => q !== v.p && !G(q).rival), resto = livres.filter(x => x !== minha);
+    return resto[gente.indexOf(p) % resto.length] || 'nico';
+  }
+  const vozes = () => [...new Set(v.gente.map((_, p) => vozDe(p)))];
+  const CANTO = e => (e.t === 'truco' ? ['truco', 'retruco', 'vale4'][e.nivel + (e.sobre === 'truco' ? 2 : 1) - 2] : e.t === 'quero' && e.sobre === 'flor' ? (e.cadeia.length === 1 ? 'flor' : 'quero') : { florjunto: 'flor', achico: 'naoquero' }[e.t] || e.t);
 
   /* ---------- falas ---------- */
   const SINAL = { '1E': ['o espadão', 'Espadão'], '1P': ['o bastião', 'Bastião'], '7E': ['o 7 de espadas', '7 espada'], '7O': ['o 7 de ouros', '7 ouro'], 3: ['um três', 'Um 3'], 2: ['um dois', 'Um 2'] };
@@ -84,7 +84,7 @@ const Jogo = (() => {
   }
   async function fala(e) {
     const t = texto(e); if (!t) return;
-    balao(e.p, ...t); toca(e.t === 'truco' ? 'truco' : 'fala');
+    balao(e.p, ...t); if (e.t === 'truco') vibra('truco'); Som.canta(vozDe(e.p), CANTO(e));
     await espera(e.p !== v.p ? 900 + t[1].length * 14 : 550);
   }
   function cala(p) { const el = elBalao(p); if (el) el.hidden = true; if (p !== v.p && !emTime()) $('quemsou').style.visibility = ''; }
@@ -307,7 +307,7 @@ const Jogo = (() => {
   function tudo() {
     $('jogo').classList.toggle('turma', emTime()); $('jogo').classList.toggle('seis', v.n === 6);
     placar(); roda(); mesa(); comandos(); fim(); pintaHumor();
-    if (dando) { dando = false; const de = (emTime() ? $('roda').querySelector('.foto') : $('retrato')).getBoundingClientRect(); [...$('cartas').children].forEach((b, i) => voa(b, de, i * 80)); toca('carta'); }
+    if (dando) { dando = false; const de = (emTime() ? $('roda').querySelector('.foto') : $('retrato')).getBoundingClientRect(); [...$('cartas').children].forEach((b, i) => voa(b, de, i * 80)); vibra('carta'); Som.reparte($('cartas').children.length); Som.chama(vozes()); }
   }
 
   /* ---------- andamento ---------- */
@@ -339,7 +339,7 @@ const Jogo = (() => {
         }
         await espera(!v.fim && document.querySelector('#jogo .fala:not([hidden])') ? 1300 : 900);
       } else if (e.t === 'pontos') {
-        placar(); await espera(250);
+        placar(); Som.toca(e.n > 1 ? 'tentos' : 'tento'); await espera(250);
         if (v.vencedor === null) {
           const nos = e.p === eu(), q = v.tento?.quem;
           const furo = x.graca?.find(z => z.k === 'blefe_envido');
@@ -355,7 +355,8 @@ const Jogo = (() => {
         voltas.push(v.resumo.filter(y => y.n).map(y => `${y.p === eu() ? (emTime() ? 'Nós' : 'Tu') : eles()} +${y.n} ${MOTIVO[y.motivo]}`).join(', ')); guarda();
         const gr = x.graca?.find(z => z.k !== 'blefe_envido'), vira = Object.entries(x.virou || {}).find(([, m]) => m === 'alto' || m === 'baixo');
         if (gr) { await graceja(gr); if (g !== geracao) return; }
-        if (e.t === 'fimJogo') { if (!fonte.online) { const q = retros[fonte.placar] ??= [0, 0]; q[nos ? 0 : 1]++; grava('truco-gauderio-retros', retros); } toca('ganha'); comenta(nos ? 'perdeu' : 'ganhou', 1, 0); }
+        if (e.t === 'fimMao') Som.toca('mao');
+        if (e.t === 'fimJogo') { if (!fonte.online) { const q = retros[fonte.placar] ??= [0, 0]; q[nos ? 0 : 1]++; grava('truco-gauderio-retros', retros); } vibra('ganha'); Som.toca(nos ? 'ganha' : 'perde'); comenta(nos ? 'perdeu' : 'ganhou', 1, 0); }
         else if (gr) { /* a graça do blefe já disse tudo */ }
         else if (vira && Math.random() < .75) comenta('h_' + vira[1], 1, 0, +vira[0]);
         else if (x.t === 'baralho' || x.t === 'naoquero') { if (nosso(p)) comenta(x.t === 'baralho' ? 'tu_baralho' : 'tu_correu_truco', 1, 0); }
@@ -446,6 +447,9 @@ const Jogo = (() => {
   }
   const retoma = d => entra(Local(d.P, d.placar), d);
 
+  ajustaSom();
+  addEventListener('truco:som', () => { if (v && !$('jogo').hidden) Som.chama(vozes()); });
+
   /* ---------- controles ---------- */
   $('cartas').addEventListener('click', e => { const b = e.target.closest('button'); if (b) meu({ t: 'carta', i: +b.dataset.i }); });
   $('botoes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) meu({ t: b.dataset.t }); });
@@ -454,8 +458,8 @@ const Jogo = (() => {
   $('m-segue').addEventListener('click', () => retoma(salvo));
   $('m-aprende').addEventListener('click', () => Aprende.abre('passos'));
   $('b-ordem').addEventListener('click', () => Aprende.abre('ordem'));
-  $('m-ajusta').addEventListener('click', () => { $('c-som').checked = prefs.som; $('c-boca').checked = prefs.boca; $('c-vibra').checked = prefs.vibra; document.querySelectorAll('[name=ritmo]').forEach(x => { x.checked = +x.value === prefs.ritmo; }); $('d-ajuste').showModal(); });
-  $('d-ajuste').addEventListener('change', () => { prefs.som = $('c-som').checked; prefs.boca = $('c-boca').checked; prefs.vibra = $('c-vibra').checked; prefs.ritmo = +document.querySelector('[name=ritmo]:checked').value; grava('truco-gauderio-prefs', prefs); toca('carta'); });
+  $('m-ajusta').addEventListener('click', () => { for (const x of ['efeitos', 'musica', 'vozes']) $('c-' + x).checked = prefs[x]; $('c-boca').checked = prefs.boca; $('c-vibra').checked = prefs.vibra; document.querySelectorAll('[name=ritmo]').forEach(x => { x.checked = +x.value === prefs.ritmo; }); $('d-ajuste').showModal(); });
+  $('d-ajuste').addEventListener('change', () => { for (const x of ['efeitos', 'musica', 'vozes']) prefs[x] = $('c-' + x).checked; delete prefs.som; ajustaSom(); prefs.boca = $('c-boca').checked; prefs.vibra = $('c-vibra').checked; prefs.ritmo = +document.querySelector('[name=ritmo]:checked').value; grava('truco-gauderio-prefs', prefs); toca('carta'); });
   $('b-pronto').addEventListener('click', () => $('d-ajuste').close());
   $('b-zera').addEventListener('click', () => { for (const x in retros) delete retros[x]; grava('truco-gauderio-retros', retros); menu(); });
   for (const x of ['mesa', 'rival']) $(x).addEventListener('pointerdown', () => { if (ocupado) pula?.(); });

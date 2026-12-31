@@ -366,7 +366,8 @@ dialog table{width:100%;border-collapse:collapse;font-size:16px}dialog td,dialog
 <dialog id="d-ajuste" aria-labelledby="t-ajuste"><h2 id="t-ajuste">Ajustes</h2>
 <fieldset class="opcao"><legend>Ritmo da partida</legend><label><input type="radio" name="ritmo" value="1.6" id="r-calmo">Calmo</label><label><input type="radio" name="ritmo" value="1" id="r-normal">Normal</label><label><input type="radio" name="ritmo" value=".45" id="r-ligeiro">Ligeiro</label></fieldset>
 <p>Tocar na mesa também adianta a fala do adversário.</p>
-<fieldset class="opcao"><legend>Prosa e som</legend><label><input type="checkbox" id="c-boca">Palavrões na mesa</label><label><input type="checkbox" id="c-som">Som das cartas e dos cantos</label><label id="l-vibra" hidden><input type="checkbox" id="c-vibra">Vibração</label></fieldset>
+<fieldset class="opcao"><legend>Som</legend><label><input type="checkbox" id="c-efeitos">Efeitos da mesa</label><label><input type="checkbox" id="c-musica">Milonga de fundo</label><label><input type="checkbox" id="c-vozes">Vozes dos cantos</label></fieldset>
+<fieldset class="opcao"><legend>Prosa</legend><label><input type="checkbox" id="c-boca">Palavrões na mesa</label><label id="l-vibra" hidden><input type="checkbox" id="c-vibra">Vibração</label></fieldset>
 <p id="legal" hidden><a href="regras.html" target="_blank" rel="noopener">Regras da mesa</a> · <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></p>
 <div class="linha"><button class="canto fraco" id="b-zera">Zerar vitórias e derrotas</button><button class="canto forte" id="b-pronto">Pronto</button></div></dialog>
 
@@ -378,6 +379,7 @@ dialog table{width:100%;border-collapse:collapse;font-size:16px}dialog td,dialog
 <script src="humor.js"></script>
 <script src="partida.js"></script>
 <script src="aprende.js"></script>
+<script src="som.js"></script>
 <script src="jogo.js"></script>
 <script src="nativo.js"></script>
 <script src="config.js"></script>
