@@ -1,5 +1,5 @@
 #!/bin/bash
-# Prepara uma VPS Ubuntu ou Debian pra servir o jogo. Uso: sudo bash instala.sh seudominio.com.br
+# Prepara uma VPS Ubuntu ou Debian pra servir o site. Uso: sudo bash instala.sh seudominio.com.br
 # Pode rodar de novo sem estragar nada. Não mexe em firewall nem em outros sites do Caddy.
 set -euo pipefail
 D=${1:-}; [[ $D =~ ^[a-z0-9]([a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$ ]] || { echo "Uso: sudo bash instala.sh seudominio.com.br"; exit 1; }
@@ -15,7 +15,7 @@ runuser -u truco -- env HOME=/srv/truco /usr/local/bin/truco-atualiza
 
 cat > /etc/systemd/system/truco-atualiza.service <<'S'
 [Unit]
-Description=Busca a versao nova do Quatro Reis
+Description=Busca a versao nova do Jogada de Rei
 After=network-online.target
 Wants=network-online.target
 [Service]
@@ -30,7 +30,7 @@ PrivateTmp=yes
 S
 cat > /etc/systemd/system/truco-atualiza.timer <<'S'
 [Unit]
-Description=Procura versao nova do Quatro Reis a cada 2 minutos
+Description=Procura versao nova do Jogada de Rei a cada 2 minutos
 [Timer]
 OnBootSec=1min
 OnUnitActiveSec=2min

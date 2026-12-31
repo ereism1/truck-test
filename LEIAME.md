@@ -1,9 +1,10 @@
-# Quatro Reis
+# Jogada de Rei
 
-Truco gaúcho mano a mano, em duplas e em trios. Roda no navegador, instala no iPhone e no Android, joga sem internet contra o computador e online contra outras pessoas.
+Central de jogos de carta. O primeiro jogo é o **Truco Gaúcho**: mano a mano, em duplas e em trios. Roda no navegador, instala no iPhone e no Android, joga sem internet contra o computador e online contra outras pessoas.
 
 - `jogo/` é o código do jogo. Mexe aqui.
-- `www/` é gerada a partir de `jogo/` (`npm run www`). É o site e também o miolo do app.
+- `www/` é gerada a partir de `jogo/` (`npm run www`). É o truco: vai no endereço `/truco/` do site e também é o miolo do app.
+- `central/` é a página de entrada do site. `oficina/monta_site.py` junta a central com o truco em `saida-site/`, que é o que vai pro ar.
 - `android/` e `ios/` são os projetos dos apps (Capacitor).
 - `supabase/` é o servidor do online: banco, função que apita o jogo e modelos de e-mail.
 - `oficina/` tem os programas que desenham cartas, retratos, texturas e ícones.

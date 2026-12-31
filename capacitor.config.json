@@ -1,6 +1,6 @@
 {
   "appId": "io.github.ereism1.trucogauderio",
-  "appName": "Quatro Reis",
+  "appName": "Truco Gaúcho",
   "webDir": "www",
   "backgroundColor": "#2c1610",
   "plugins": { "SystemBars": { "insetsHandling": "css", "style": "DARK" } }

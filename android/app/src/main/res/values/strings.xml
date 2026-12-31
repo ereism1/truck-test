@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Quatro Reis</string>
-    <string name="title_activity_main">Quatro Reis</string>
+    <string name="app_name">Truco Gaúcho</string>
+    <string name="title_activity_main">Truco Gaúcho</string>
     <string name="package_name">io.github.ereism1.trucogauderio</string>
     <string name="custom_url_scheme">io.github.ereism1.trucogauderio</string>
 </resources>

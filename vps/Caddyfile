@@ -1,4 +1,4 @@
-# Site do Quatro Reis. O Caddy tira e renova sozinho o certificado do https.
+# Site Jogada de Rei: a central na entrada e o truco em /truco/. O Caddy tira e renova sozinho o certificado do https.
 # O instala.sh troca DOMINIO pelo endereço de verdade.
 www.DOMINIO {
 	redir https://DOMINIO{uri} permanent

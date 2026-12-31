@@ -1,4 +1,4 @@
-# Publica a pasta www/ no GitHub Pages a cada envio. Ligar em Settings > Pages > Source: GitHub Actions.
+# Publica a central e o truco no GitHub Pages a cada envio. Ligar em Settings > Pages > Source: GitHub Actions.
 name: Site
 on:
   push: { branches: [main] }
@@ -14,14 +14,15 @@ jobs:
       - uses: actions/checkout@v7
       - run: npm run teste
       - run: python3 oficina/monta_www.py
+      - run: python3 oficina/monta_site.py
       - name: Guarda a versao testada no ramo "publicado" (e dali que a VPS puxa)
         env: { TOKEN: "${{ github.token }}" }
         run: |
-          cp -r www /tmp/publica && cd /tmp/publica && git init -q -b publicado && git add -A
+          cp -r saida-site /tmp/publica && cd /tmp/publica && git init -q -b publicado && git add -A
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "versao ${GITHUB_SHA::7}"
           git push -q --force "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" publicado
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
-        with: { path: www }
+        with: { path: saida-site }
       - id: pub
         uses: actions/deploy-pages@v5

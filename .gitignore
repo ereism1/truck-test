@@ -1,4 +1,5 @@
 node_modules
+saida-site/
 *.jks
 *.keystore
 chave.txt
