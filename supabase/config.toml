@@ -14,7 +14,7 @@ enabled = true
 enabled = true
 
 [auth]
-site_url = "https://ereism1.github.io/truck-test/"
+site_url = "https://jogadaderei.com.br/"
 additional_redirect_urls = ["http://localhost:8123"]
 minimum_password_length = 8
 enable_anonymous_sign_ins = false

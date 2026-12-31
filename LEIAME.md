@@ -43,7 +43,7 @@ base64 -w0 truco.jks > chave.txt
 
 No GitHub, em Settings > Secrets and variables > Actions, cria `CHAVE_BASE64` (conteúdo do `chave.txt`) e `CHAVE_SENHA`. Depois apaga o `chave.txt`. Na próxima compilação aparece **truco-assinado**, com o APK e o `.aab` da Play Store.
 
-O identificador `io.github.ereism1.trucogauderio` **não muda mais depois da primeira publicação**. Se quiser outro, troca antes em `capacitor.config.json`, `android/app/build.gradle`, `android/app/src/main/res/values/strings.xml` e na pasta e no `package` do `MainActivity.java`.
+O identificador `br.com.jogadaderei.truco` **não muda mais depois da primeira publicação**. Se quiser outro, troca antes em `capacitor.config.json`, `android/app/build.gradle`, `android/app/src/main/res/values/strings.xml` e na pasta e no `package` do `MainActivity.java`.
 
 A loja pede política de privacidade: já existe em `www/privacidade.html`.
 

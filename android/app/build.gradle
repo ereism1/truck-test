@@ -8,10 +8,10 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "io.github.ereism1.trucogauderio"
+    namespace = "br.com.jogadaderei.truco"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "io.github.ereism1.trucogauderio"
+        applicationId "br.com.jogadaderei.truco"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
         versionName "1.1.0"

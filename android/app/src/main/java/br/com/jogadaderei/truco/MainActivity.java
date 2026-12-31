@@ -1,4 +1,4 @@
-package io.github.ereism1.trucogauderio;
+package br.com.jogadaderei.truco;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
