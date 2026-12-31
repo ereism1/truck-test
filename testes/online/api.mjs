@@ -16,8 +16,7 @@ async function codigo(email) {
 class Jogador {
   constructor(nome) { this.nome = nome; this.email = `${nome}@teste.exemplo.com`.toLowerCase(); this.sb = createClient(URL_, CHAVE, { auth: { persistSession: false } }); this.lances = []; this.recados = []; this.vistas = []; }
   async cria() {
-    const { data, error } = await this.sb.auth.signUp({ email: this.email, password: 'senha-boa-123' }); A(!error, error?.message); A(!data.session, 'só entra depois do código');
-    const r = await this.sb.auth.verifyOtp({ email: this.email, token: await codigo(this.email), type: 'email' }); A(!r.error, r.error?.message); this.id = r.data.user.id; this.token = r.data.session.access_token;
+    const { data, error } = await this.sb.auth.signUp({ email: this.email, password: 'senha-boa-123' }); A(!error, error?.message); A(data.session, 'entra direto, sem código'); this.id = data.user.id; this.token = data.session.access_token;
     await this.sb.realtime.setAuth(this.token); await this.rpc('salva_usuario', { p_usuario: this.nome });
     await new Promise((sim, nao) => { this.canal = this.sb.channel('jogador:' + this.id, { config: { private: true } }).on('broadcast', { event: 'lance' }, m => this.chega(m.payload)).on('broadcast', { event: 'recado' }, m => this.recados.push(m.payload)).on('broadcast', { event: 'sala' }, m => { this.sala = m.payload; }).subscribe((s, e) => (s === 'SUBSCRIBED' ? sim() : s === 'CHANNEL_ERROR' ? nao(e || Error(s)) : 0)); });
     return this;
@@ -50,7 +49,10 @@ async function jogaAteOFim(js, limite = 900, extra) {
 
 etapa('contas'); const T = await Promise.all(['Ana', 'Beto', 'Caio', 'Duda', 'Eva', 'Fabio'].map(n => new Jogador(n + '_' + lote).cria())), [a, b, c, d, e, f] = T;
 await recusa(b.rpc('salva_usuario', { p_usuario: a.nome.toUpperCase() }), /já tem dono/); await recusa(b.rpc('salva_usuario', { p_usuario: 'x' }), /3 a 16/); await recusa(b.rpc('salva_usuario', { p_usuario: 'admin_oi' }), /não dá/);
-{ const s = createClient(URL_, CHAVE, { auth: { persistSession: false } }); ok((await s.auth.signInWithPassword({ email: a.email, password: 'errada-123' })).error); ok((await s.auth.signInWithPassword({ email: a.email, password: 'senha-boa-123' })).data.session); ok((await s.auth.verifyOtp({ email: a.email, token: '000000', type: 'email' })).error); }
+{ const s = createClient(URL_, CHAVE, { auth: { persistSession: false } }); ok((await s.auth.signInWithPassword({ email: a.email, password: 'errada-123' })).error); ok((await s.auth.signInWithPassword({ email: a.email, password: 'senha-boa-123' })).data.session); ok((await s.auth.verifyOtp({ email: a.email, token: '000000', type: 'recovery' })).error);
+  ok((await s.auth.signUp({ email: a.email, password: 'outra-senha-123' })).error?.code === 'user_already_exists', 'e-mail repetido');
+  ok(!(await s.auth.resetPasswordForEmail(f.email)).error); const r = await s.auth.verifyOtp({ email: f.email, token: await codigo(f.email), type: 'recovery' }); ok(r.data.session, r.error?.message); ok(!(await s.auth.updateUser({ password: 'senha-nova-456' })).error);
+  ok((await s.auth.signInWithPassword({ email: f.email, password: 'senha-boa-123' })).error, 'senha velha'); ok((await s.auth.signInWithPassword({ email: f.email, password: 'senha-nova-456' })).data.session, 'senha nova'); }
 
 etapa('trapaças'); {
   const anon = createClient(URL_, CHAVE, { auth: { persistSession: false } });

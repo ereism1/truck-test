@@ -21,12 +21,17 @@ enable_anonymous_sign_ins = false
 
 [auth.email]
 enable_signup = true
-enable_confirmations = true
+enable_confirmations = false      # entra direto; e-mail só pra trocar a senha
 double_confirm_changes = true
 secure_password_change = false
 otp_length = 6
 otp_expiry = 3600
 max_frequency = "5s"
+
+[auth.external.google]
+enabled = false          # no painel: ligado, com o Client ID do site
+client_id = ""
+secret = ""
 
 [auth.rate_limit]
 email_sent = 100

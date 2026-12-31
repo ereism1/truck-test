@@ -22,6 +22,6 @@ DOMINIO {
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
 		# só roda código do próprio site e só conversa com o servidor do online
-		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://uilpuqmiupviczezkcze.supabase.co; connect-src 'self' https://uilpuqmiupviczezkcze.supabase.co wss://uilpuqmiupviczezkcze.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		Content-Security-Policy "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://uilpuqmiupviczezkcze.supabase.co; connect-src 'self' https://accounts.google.com/gsi/ https://uilpuqmiupviczezkcze.supabase.co wss://uilpuqmiupviczezkcze.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 	}
 }

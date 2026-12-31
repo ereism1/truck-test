@@ -14,8 +14,8 @@ O servidor está pronto e testado, mas não está ligado a projeto nenhum. Enqua
    npx supabase functions deploy truco
    ```
 3. **Carteiro de verdade (obrigatório, e antes do passo 4).** O e-mail que vem no Supabase só entrega pra quem é da equipe do projeto, e sem carteiro próprio ele não deixa trocar o texto dos e-mails. Em Authentication > Emails > SMTP Settings, liga o "custom SMTP". Pra começar sem domínio, serve um Gmail criado só pro jogo: servidor `smtp.gmail.com`, porta 587, usuário é o e-mail inteiro e a senha é uma "senha de app" do Google (não a senha da conta). O limite é de umas 500 mensagens por dia. Quando crescer, troca por Resend ou Brevo com domínio próprio. Depois, em Authentication > Rate Limits, confere quantos e-mails por hora estão liberados.
-4. **E-mails com código.** Em Authentication > Emails, cola os dois modelos de `supabase/modelos/`: `confirmar.html` em "Confirm signup" e `senha.html` em "Reset password". Sem isso o e-mail chega com link, e o jogo pede código.
-5. **Senha.** Em Authentication > Providers > Email: confirmação de e-mail ligada, senha mínima de 8.
+4. **E-mail pra trocar a senha.** É o único que o jogo manda. Em Authentication > Emails, cola `supabase/modelos/senha.html` em "Reset password". Sem isso o e-mail chega com link, e o jogo pede código. O `confirmar.html` só serve se um dia a confirmação de e-mail voltar.
+5. **Entrar.** Em Authentication > Sign In / Providers > Email: "Confirm email" **desligado** (a pessoa entra direto) e senha mínima de 8. Pra entrar com Google: cria no Google um Client ID do tipo "Web application" com a origem `https://jogadaderei.com.br`, liga o Google no mesmo painel com esse Client ID, e põe o mesmo número em `google`, no `jogo/config.js`. O Client ID é público; o Client Secret, não.
 6. **Liga no jogo.** Em `jogo/config.js`, põe a `url` do projeto e a chave **publishable**. As duas são públicas. **A chave secreta (`sb_secret_...`) nunca entra no repositório nem no app.**
 7. `npm run www`, envia pro GitHub, e o site e os apps saem com o online ligado.
 

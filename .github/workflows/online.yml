@@ -19,7 +19,9 @@ jobs:
       - run: npx --yes supabase@3.8.0 start -x studio,imgproxy,vector,logflare,postgres-meta
       - name: Espera o modelo de e-mail com código      # até carregar, o Supabase local manda o padrão, que vem com link
         run: |
-          for i in $(seq 30); do docker logs $(docker ps --format '{{.Names}}' | grep auth) 2>&1 | grep 'template_update' | grep -c '"confirmation"\|: confirmation' | grep -qv '^[01]$' && break; sleep 2; done; sleep 5
+          for i in $(seq 30); do docker logs $(docker ps --format '{{.Names}}' | grep auth) 2>&1 | grep 'template_update' | grep -c '"recovery"\|: recovery' | grep -qv '^[01]$' && break; sleep 2; done; sleep 5
+      - name: Google toma a conta de volta
+        run: docker exec -i $(docker ps --format '{{.Names}}' | grep _db_) psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < testes/online/google.sql
       - name: Joga
         working-directory: testes/online
         run: |

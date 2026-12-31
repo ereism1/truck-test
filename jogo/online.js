@@ -5,6 +5,9 @@ const Online = (() => {
   const ligado = !!(REDE.url && REDE.chave);
   let sb = null, eu = null, canal = null, sala = null, tela = '', emailAtual = '', convite = '', bate = null, partida = null;
 
+  const NOME = 'truco-gauderio-nome', quem = () => { try { return localStorage.getItem('truco-gauderio-conta') ? localStorage.getItem(NOME) || '' : ''; } catch { return ''; } };
+  function lembra(n) { try { n ? localStorage.setItem(NOME, n) : localStorage.removeItem(NOME); } catch { } $('m-rede').textContent = !ligado ? 'Em breve' : n ? `Conectado como ${n}` : 'Contra gente de verdade'; }
+
   /* ---------- pedidos ---------- */
   const ERROS = { invalid_credentials: 'E-mail ou senha não batem.', email_not_confirmed: 'Falta confirmar o e-mail.', otp_expired: 'Código errado ou vencido.', weak_password: 'Senha fraca: usa 8 letras e números ou mais.', over_email_send_rate_limit: 'Muitos e-mails em pouco tempo. Espera um pouco.', over_request_rate_limit: 'Muitas tentativas. Espera um pouco.', user_already_exists: 'Já existe conta com esse e-mail.', same_password: 'Essa já é a tua senha.', email_address_invalid: 'Esse e-mail não parece certo.', validation_failed: 'Confere o e-mail e a senha.', email_address_not_authorized: 'O envio de e-mail do jogo ainda não tá ligado.' };
   class Aviso extends Error { }
@@ -48,13 +51,15 @@ const Online = (() => {
   const campo = (n, rot, tipo, x = '') => `<label class="campo">${rot}<input name="${n}" type="${tipo}" required ${x}></label>`;
 
   /* ---------- entrar ---------- */
+  const ACEITE = '<label class="marca"><input type="checkbox" required><span>Tenho 18 anos ou mais e aceito as <a href="regras.html" target="_blank" rel="noopener">regras da mesa</a> e a <a href="privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.</span></label>';
   function entra(nova = false) {
-    solta(); eu = null;
-    mostra('entra', 'Jogar online', `<div class="abas3 duas"><label><input type="radio" name="qual" ${nova ? '' : 'checked'}><span>Entrar</span></label><label><input type="radio" name="qual" ${nova ? 'checked' : ''}><span>Criar conta</span></label></div>
-      <form class="papel">${campo('email', 'E-mail', 'email', 'autocomplete="email" inputmode="email"')}${campo('senha', nova ? 'Senha (8 ou mais)' : 'Senha', 'password', `minlength="${nova ? 8 : 1}" autocomplete="${nova ? 'new' : 'current'}-password"`)}
-      ${nova ? '<label class="marca"><input type="checkbox" required><span>Tenho 18 anos ou mais e aceito as <a href="regras.html" target="_blank" rel="noopener">regras da mesa</a> e a <a href="privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.</span></label>' : ''}
+    solta(); eu = null; lembra('');
+    mostra('entra', 'Jogar online', `${google ? '<div id="google"></div><p class="ou"><span>ou com e-mail</span></p>' : ''}<div class="abas3 duas"><label><input type="radio" name="qual" ${nova ? '' : 'checked'}><span>Entrar</span></label><label><input type="radio" name="qual" ${nova ? 'checked' : ''}><span>Criar conta</span></label></div>
+      <form class="papel">${campo('email', 'E-mail', 'email', 'autocomplete="username" inputmode="email"')}${campo('senha', nova ? 'Senha (8 ou mais)' : 'Senha', 'password', `minlength="${nova ? 8 : 1}" autocomplete="${nova ? 'new' : 'current'}-password"`)}
+      ${nova ? '<p>Confere bem o e-mail: é por ele que tu troca a senha se esquecer.</p>' : ''}${nova ? ACEITE : ''}
       <button type="submit" class="canto forte">${nova ? 'Criar conta' : 'Entrar'}</button>${nova ? '' : '<button type="button" class="texto" id="esqueci">Esqueci a senha</button>'}</form>`);
     const [a, b] = T.querySelectorAll('[name=qual]'); a.onchange = () => entra(false); b.onchange = () => entra(true); if (emailAtual) T.querySelector('[name=email]').value = emailAtual;
+    if (google) botaoGoogle($('google')).catch(reclama);
     aperta('form', async f => {
       emailAtual = f.email.trim();
       if (nova) { const d = await auth('signUp', { email: emailAtual, password: f.senha }); if (d.session) return salao(); return codigo('email'); }
@@ -63,6 +68,22 @@ const Online = (() => {
     });
     aperta('#esqueci', async () => { const m = T.querySelector('[name=email]'); if (!m.reportValidity()) return; emailAtual = m.value.trim(); await auth('resetPasswordForEmail', emailAtual); codigo('recovery'); });
   }
+  /* Botão do próprio Google. Ele devolve um comprovante assinado, e o Supabase confere se é nosso e se foi feito pra este pedido (o "sorteio"). */
+  const google = REDE.google && !window.Capacitor?.isNativePlatform?.() ? REDE.google : '';
+  let sorteio = '';
+  async function botaoGoogle(onde) {
+    if (!window.google?.accounts?.id) await new Promise((sim, nao) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = sim; s.onerror = () => { s.remove(); nao(new Aviso('O botão do Google não carregou. Dá pra entrar com e-mail.')); }; document.head.append(s); });
+    const hexa = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join('');
+    sorteio = hexa(crypto.getRandomValues(new Uint8Array(24)));
+    const nonce = hexa(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sorteio))); if (!onde.isConnected) return;
+    window.google.accounts.id.initialize({ client_id: google, nonce, callback: r => comGoogle(r.credential).catch(reclama) });
+    window.google.accounts.id.renderButton(onde, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', locale: 'pt-BR', width: Math.min(400, onde.clientWidth) });
+  }
+  async function comGoogle(token) {
+    const { error } = await sb.auth.signInWithIdToken({ provider: 'google', token, nonce: sorteio });
+    if (error) { console.error(error.code, error.message); const o = $('google'); if (o) { o.replaceChildren(); botaoGoogle(o).catch(() => { }); } throw new Aviso(/fetch|network|load failed/i.test(error.message) ? 'Sem internet, ou o servidor não respondeu.' : 'O Google não conseguiu te identificar aqui. Tenta de novo ou entra com e-mail.'); }
+    await salao();
+  }
   function codigo(tipo) {
     mostra('codigo', 'Confere teu e-mail', `<form class="papel"><p>Mandamos um código pra <b>${esc(emailAtual)}</b>. Se não chegar em um minuto, olha no spam${tipo === 'email' ? ' ou tenta entrar: talvez tu já tenha conta' : ''}.</p>${campo('codigo', 'Código', 'text', 'inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,10}" maxlength="10"')}${tipo === 'recovery' ? campo('senha', 'Senha nova (8 ou mais)', 'password', 'minlength="8" autocomplete="new-password"') : ''}
       <button type="submit" class="canto forte">${tipo === 'recovery' ? 'Trocar a senha' : 'Confirmar'}</button><button type="button" class="texto" id="denovo">Mandar outro código</button></form>`, () => entra());
@@ -70,10 +91,10 @@ const Online = (() => {
     aperta('form', async f => { if (!passou) { await auth('verifyOtp', { email: emailAtual, token: f.codigo.replace(/\s/g, ''), type: tipo }); passou = true; } if (tipo === 'recovery') await auth('updateUser', { password: f.senha }); await salao(); });
     aperta('#denovo', async () => { if (tipo === 'recovery') await auth('resetPasswordForEmail', emailAtual); else await auth('resend', { type: 'signup', email: emailAtual }); avisa('Mandamos outro código.'); });
   }
-  function nome(troca) {
-    mostra('nome', troca ? 'Trocar de nome' : 'Como te chamam?', `<form class="papel"><p>É o nome que aparece na mesa e no ranking. De 3 a 16 letras, números ou _.</p>${campo('usuario', 'Nome de usuário', 'text', 'minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" autocomplete="username" autocapitalize="off" spellcheck="false"')}<button type="submit" class="canto forte">Salvar</button></form>`, troca ? conta : undefined);
+  function nome(troca, aceite) {
+    mostra('nome', troca ? 'Trocar de nome' : 'Como te chamam?', `<form class="papel"><p>É o nome que aparece na mesa e no ranking. De 3 a 16 letras, números ou _.</p>${campo('usuario', 'Nome de usuário', 'text', 'minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" autocomplete="username" autocapitalize="off" spellcheck="false"')}${aceite ? ACEITE : ''}<button type="submit" class="canto forte">Salvar</button></form>`, troca ? conta : undefined);
     if (eu) T.querySelector('[name=usuario]').value = eu.usuario;
-    aperta('form', async f => { eu = await rpc('salva_usuario', { p_usuario: f.usuario }); troca ? conta() : salao(); });
+    aperta('form', async f => { eu = await rpc('salva_usuario', { p_usuario: f.usuario }); lembra(eu.usuario); troca ? conta() : salao(); });
   }
 
   /* ---------- salão ---------- */
@@ -81,7 +102,7 @@ const Online = (() => {
   async function salao() {
     await carrega(); const { data: { session } } = await sb.auth.getSession(); if (!session) return entra();
     if (tela !== 'salao' || T.hidden) mostra('espera', 'Jogar online', '<p class="miolo">Abrindo o salão…</p>');
-    eu = await rpc('meu_perfil'); if (!eu) return nome();
+    eu = await rpc('meu_perfil'); if (!eu) return nome(false, session.user.app_metadata?.provider === 'google'); lembra(eu.usuario);
     await escuta();
     if (eu.sala?.situacao === 'jogo') return retoma();
     if (convite) { const c = convite; convite = ''; try { return abreSala(await rpc('entrar_sala', { p_codigo: c })); } catch (e) { avisa(e.message); } }
@@ -201,11 +222,11 @@ const Online = (() => {
       <div class="papel">${tabela(eu.numeros)}</div>
       ${eu.bloqueados.length ? `<div class="papel"><h3>Bloqueados</h3><ul class="bloq">${eu.bloqueados.map(b => `<li>${esc(b.usuario)}<button class="texto" data-id="${b.id}">Desbloquear</button></li>`).join('')}</ul></div>` : ''}
       <button class="canto fraco" id="sair">Sair da conta</button><p class="miolo"><a href="regras.html" target="_blank" rel="noopener">Regras da mesa</a> · <a href="privacidade.html" target="_blank" rel="noopener">Privacidade</a></p><button class="texto perigo" id="apaga">Apagar minha conta</button>`, salao);
-    aperta('#nome', async () => nome(true)); aperta('#sair', async () => { solta(); await sb.auth.signOut({ scope: 'local' }); eu = null; entra(); });
+    aperta('#nome', async () => nome(true)); aperta('#sair', async () => { solta(); await sb.auth.signOut({ scope: 'local' }); lembra(''); window.google?.accounts?.id?.disableAutoSelect(); eu = null; entra(); });
     $('foto').onclick = () => $('arquivo').click(); $('arquivo').onchange = async e => { const f = e.target.files[0]; if (f) try { avisa('Mandando a foto…'); await poeFoto(f); avisa('Foto trocada.'); conta(); } catch (x) { reclama(x); } };
     aperta('#semfoto', async () => { await sb.storage.from('fotos').remove([`${eu.id}/foto.jpg`]); await rpc('marca_foto', { p_tem: false }); await conta(); });
     T.querySelectorAll('.bloq [data-id]').forEach(b => aperta(`.bloq [data-id="${b.dataset.id}"]`, async () => { await rpc('bloqueia', { p_id: b.dataset.id, p_sim: false }); await conta(); }));
-    aperta('#apaga', async () => { if (!await pergunta('Apagar a conta tira teu nome, foto, pontos e estatísticas pra sempre. Não tem volta.', 'Apagar pra sempre')) return; await pede('apagar_conta'); solta(); await sb.auth.signOut({ scope: 'local' }).catch(() => { }); eu = null; emailAtual = ''; entra(); avisa('Conta apagada.'); });
+    aperta('#apaga', async () => { if (!await pergunta('Apagar a conta tira teu nome, foto, pontos e estatísticas pra sempre. Não tem volta.', 'Apagar pra sempre')) return; await pede('apagar_conta'); solta(); await sb.auth.signOut({ scope: 'local' }).catch(() => { }); lembra(''); eu = null; emailAtual = ''; entra(); avisa('Conta apagada.'); });
   }
   /* corta no quadrado, encolhe pra 256 e regrava: some com localização e outros dados escondidos na foto */
   async function poeFoto(arq) {
@@ -226,7 +247,9 @@ const Online = (() => {
   }
 
   /* ---------- botão do menu ---------- */
-  $('m-online').hidden = false; $('m-rede').textContent = ligado ? 'Contra gente de verdade' : 'Em breve';
+  $('m-online').hidden = false; lembra(quem());
+  /* quem já entrou neste aparelho segue dentro: renova a sessão ao abrir, sem segurar o jogo */
+  if (ligado && quem()) addEventListener('truco:pronto', () => setTimeout(async () => { try { await carrega(); const { data, error } = await sb.auth.getSession(); if (!data.session && !error) lembra(''); } catch { } }, 800), { once: true });
   $('m-online').addEventListener('click', () => { if (!ligado) return $('d-embreve').showModal(); mostra('espera', 'Jogar online', '<p class="miolo">Abrindo o salão…</p>'); salao().catch(reclama); });
   $('x-embreve').addEventListener('click', () => $('d-embreve').close());
   $('b-voltei').addEventListener('click', () => { $('d-fora').close(); manda('voltar'); });
