@@ -103,7 +103,7 @@ const Online = (() => {
     await carrega(); const { data: { session } } = await sb.auth.getSession(); if (!session) return entra();
     if (tela !== 'salao' || T.hidden) mostra('espera', 'Jogar online', '<p class="miolo">Abrindo o salão…</p>');
     eu = await rpc('meu_perfil'); if (!eu) return nome(false, session.user.app_metadata?.provider === 'google'); lembra(eu.usuario);
-    await escuta();
+    Registro.online.entra(async () => (await sb.auth.getSession()).data.session?.access_token, () => eu && (!T.hidden || !!partida)); await escuta();
     if (eu.sala?.situacao === 'jogo') return retoma();
     if (convite) { const c = convite; convite = ''; try { return abreSala(await rpc('entrar_sala', { p_codigo: c })); } catch (e) { avisa(e.message); } }
     if (eu.sala?.situacao === 'espera') return abreSala(eu.sala);
@@ -163,7 +163,7 @@ const Online = (() => {
       .subscribe(s => { if (s === 'SUBSCRIBED' && partida) sincroniza(); if (s !== 'CLOSED') abriu(); });
     await pronto;
   }
-  function solta() { clearInterval(bate); clearInterval(partida?.vigia); partida = null; sala = null; if (canal) { sb.removeChannel(canal); canal = null; } }
+  function solta() { Registro.online.sai(); clearInterval(bate); clearInterval(partida?.vigia); partida = null; sala = null; if (canal) { sb.removeChannel(canal); canal = null; } }
 
   /* ---------- partida ---------- */
   const veste = (v, ate) => { v.prazoAqui = ate; v.gente = v.gente.map(g => (g.id ? { ...g, foto: g.foto ? fotoDe({ id: g.id, foto: g.foto }) : '' } : g)); return v; };

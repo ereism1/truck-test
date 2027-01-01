@@ -49,3 +49,7 @@ content_path = "./supabase/modelos/senha.html"
 [functions.truco]
 enabled = true
 verify_jwt = false        # a própria função confere quem chamou
+
+[functions.registro]
+enabled = true
+verify_jwt = false        # aceita contagem sem conta; a presença confere quem chamou

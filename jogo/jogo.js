@@ -363,7 +363,7 @@ const Jogo = (() => {
         const gr = x.graca?.find(z => z.k !== 'blefe_envido'), vira = Object.entries(x.virou || {}).find(([, m]) => m === 'alto' || m === 'baixo');
         if (gr) { await graceja(gr); if (g !== geracao) return; }
         if (e.t === 'fimMao') Som.toca('mao');
-        if (e.t === 'fimJogo') { if (!fonte.online) { const q = retros[fonte.placar] ??= [0, 0]; q[nos ? 0 : 1]++; grava('truco-gauderio-retros', retros); } vibra('ganha'); Som.toca(nos ? 'ganha' : 'perde'); comenta(nos ? 'perdeu' : 'ganhou', 1, 0); }
+        if (e.t === 'fimJogo') { if (!fonte.online) { Registro.partida.acabou(); const q = retros[fonte.placar] ??= [0, 0]; q[nos ? 0 : 1]++; grava('truco-gauderio-retros', retros); } vibra('ganha'); Som.toca(nos ? 'ganha' : 'perde'); comenta(nos ? 'perdeu' : 'ganhou', 1, 0); }
         else if (gr) { /* a graça do blefe já disse tudo */ }
         else if (vira && Math.random() < .75) comenta('h_' + vira[1], 1, 0, +vira[0]);
         else if (x.t === 'baralho' || x.t === 'naoquero') { if (nosso(p)) comenta(x.t === 'baralho' ? 'tu_baralho' : 'tu_correu_truco', 1, 0); }
@@ -413,7 +413,7 @@ const Jogo = (() => {
     geracao++; ocupado = enviando = andando = false; fila = []; fonte = f; v = f.visao(); vistos = d.voltas ? v.pts.slice() : [0, 0]; voltas = d.voltas || []; prosa = d.prosa || []; nota = ''; zera = true; dando = !d.voltas; braveza = {};
     conversa++; $('recado').hidden = true; desliga(); $('roda').innerHTML = ''; calaTodos();
     if (!emTime()) { const g = G(outro()); $('retrato').innerHTML = foto(g); $('nome').textContent = g.nome; $('jeito').textContent = g.rival ? JEITO[g.rival][0] : g.saiu ? 'Saiu da mesa' : ''; }
-    mostra('jogo'); guarda();
+    mostra('jogo'); guarda(); if (!fonte.online && v.vencedor === null) Registro.partida.abre(v.gente.length, emTime() ? '' : G(outro()).rival, !d.voltas);
     if (!d.voltas) { comenta('inicio', 1, 0); leitura = Date.now() + 1500; }
     segue();
   }
@@ -441,7 +441,7 @@ const Jogo = (() => {
 
   /* ---------- menu ---------- */
   function mostra(tela) { for (const t of ['menu', 'jogo', 'online']) $(t).hidden = t !== tela; scrollTo(0, 0); }
-  function para() { if (fonte && !$('jogo').hidden) Som.troca(); geracao++; ocupado = andando = enviando = false; fila = []; conversa++; $('recado').hidden = true; desliga(); clearInterval(conta); pula?.(); }
+  function para() { Registro.partida.fecha(); if (fonte && !$('jogo').hidden) Som.troca(); geracao++; ocupado = andando = enviando = false; fila = []; conversa++; $('recado').hidden = true; desliga(); clearInterval(conta); pula?.(); }
   function menu() {
     if (fonte?.online && !$('jogo').hidden) return fonte.sair();
     para(); mostra('menu'); guarda();

@@ -18,6 +18,8 @@ def main():
 <script src="motor.js"></script>''')
   q('<script src="jogo.js"></script>','<script src="jogo.js"></script>\n<script src="nativo.js"></script>')
   assert 'https://fonts' not in h;open(p,'w',encoding='utf8').write(h)
+  r=os.path.join(W,'registro.js');t=open(r,encoding='utf8').read();assert t.count("'oficina'")==1      # a versão que aparece no painel
+  c=hashlib.sha256(b''.join(open(os.path.join(J,f),'rb').read() for f in sorted(os.listdir(J)) if f.endswith(('.js','.html')))).hexdigest()[:7];open(r,'w',encoding='utf8').write(t.replace("'oficina'",f"'{c}'"))
   json.dump({'id':'./','name':'Truco Gaúcho','short_name':'Truco Gaúcho','description':'Truco gaúcho mano a mano, em duplas ou trios, com envido, flor e provocação.','lang':'pt-BR','start_url':'./','scope':'./','display':'standalone','orientation':'any','background_color':'#2c1610','theme_color':'#2c1610','categories':['games','cards'],
     'icons':[{'src':f'icones/{n}-{t}.png','sizes':f'{t}x{t}','type':'image/png','purpose':u} for n,u in(('icone','any'),('mascara','maskable')) for t in(192,512)]},open(os.path.join(W,'manifest.webmanifest'),'w',encoding='utf8'),ensure_ascii=False,indent=1)
   l=sorted(os.path.relpath(os.path.join(d,f),W).replace(os.sep,'/') for d,_,fs in os.walk(W) for f in fs if f not in('sw.js','loja-512.png') and not f.endswith('.txt'))

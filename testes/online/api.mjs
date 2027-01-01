@@ -102,5 +102,12 @@ if (!process.env.LIGEIRO) { etapa('um minuto sem jogar (espera de verdade)');
   await Promise.all([a.pede('tempo'), b.pede('tempo')]); await espera(300); const ev = [...a.lances.at(-1).atos, ...b.lances.at(-1).atos].filter(x => x.tempo); ok(ev.length && a.v.seq === seq + 1, 'só uma jogada por tempo'); await a.pede('sair');
 }
 
+if (CORREIO) { etapa('registro de uso');      // só no Supabase de verdade: a imitação não tem essa função
+  const reg = async (c, t, h = {}) => { const r = await fetch(URL_ + '/functions/v1/registro', { method: 'POST', headers: { apikey: CHAVE, 'Content-Type': 'application/json', ...(t && { Authorization: 'Bearer ' + t }), ...h }, body: JSON.stringify(c) }); return [r.status, await r.json()]; };
+  const [s1, r1] = await reg({ acao: 'presenca', fuso: 'America/Sao_Paulo', onde: 'site', versao: 'teste' }, a.token), [, r2] = await reg({ acao: 'presenca', acesso: r1.acesso }, a.token), [, r3] = await reg({ acao: 'presenca', acesso: r1.acesso }, b.token);
+  ok(s1 === 200 && r1.acesso && r2.acesso === r1.acesso && r3.acesso !== r1.acesso, 'presença'); ok((await reg({ acao: 'presenca' }))[0] === 401); ok((await reg({ acao: 'conta', tipo: 'computador', modo: 2, rival: 'nico', nova: true }))[0] === 200); ok((await reg({ acao: 'conta', tipo: 'x' }))[0] === 400); ok((await reg({ acao: 'erro', mensagem: 'teste' }))[0] === 200);
+  for (const f of ['painel_resumo', 'painel_jogadores', 'painel_erros']) await recusa(a.rpc(f, f === 'painel_resumo' ? { p_dias: 7 } : f === 'painel_jogadores' ? { p_busca: '', p_pula: 0 } : {}), /não abre o painel/); await recusa(a.rpc('painel_ips', { p_id: b.id }), /não abre o painel/); await recusa(a.rpc('sv_presenca', { p_quem: a.id, p_acesso: null, p_ip: null, p_d: {}, p_fim: false }), /permission|denied/);
+}
+
 etapa('apagar a conta'); { await f.pede('apagar_conta'); ok((await a.rpc('ver_perfil', { p_id: f.id })) === null); ok((await f.sb.auth.signInWithPassword({ email: f.email, password: 'senha-boa-123' })).error); await recusa(f.pede('estado'), /entrar/); }
 console.log(`online ok: ${feitos} conferências`); process.exit(0);
