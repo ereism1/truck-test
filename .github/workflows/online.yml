@@ -31,6 +31,8 @@ jobs:
           (cd ../.. && npx supabase@3.8.0 status -o env) > /tmp/env; set -a; . /tmp/env; set +a
           URL_SB="$API_URL" CHAVE="${PUBLISHABLE_KEY:-$ANON_KEY}" CORREIO="${MAILPIT_URL:-${INBUCKET_URL:-http://127.0.0.1:54324}}" node api.mjs 2>&1 | tee /tmp/saida.txt; R=${PIPESTATUS[0]}
           echo "::notice::$(tail -c 900 /tmp/saida.txt | tr '\n' '~')"; exit $R
+      - name: Registro chegou no banco, com país e IP
+        run: docker exec -i $(docker ps --format '{{.Names}}' | grep _db_) psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -c "do \$\$ begin assert exists (select 1 from privado.acessos where pais = 'BR' and fuso = 'America/Sao_Paulo'), 'sem país'; assert exists (select 1 from privado.contagem where rival = 'nico' and pais = 'UY'), 'contagem sem país'; assert exists (select 1 from privado.partidas_feitas where como = 'fim' and pts is not null) and exists (select 1 from privado.partidas_quem where abandonou), 'partidas'; end \$\$"
       - if: failure()
         run: |
           for c in $(docker ps -a --format '{{.Names}}' | grep -E 'edge|auth|db|realtime'); do echo "::notice title=$c::$(docker logs --tail 25 $c 2>&1 | tr '\n' '~' | tail -c 1800)"; done

@@ -10,6 +10,17 @@ export function aparelho(ua) {
   const navegador = /edg(e|a|ios)?\//i.test(ua) ? 'Edge' : /opr\/|opera/i.test(ua) ? 'Opera' : /samsungbrowser/i.test(ua) ? 'Samsung' : /firefox|fxios/i.test(ua) ? 'Firefox' : /chrome|crios/i.test(ua) ? 'Chrome' : /safari|applewebkit/i.test(ua) ? 'Safari' : 'Outro';
   return { aparelho: sistema === 'iPad' || (sistema === 'Android' && !/mobile/i.test(ua)) ? 'Tablet' : sistema === 'Android' || sistema === 'iPhone' ? 'Celular' : sistema === 'Outro' ? 'Outro' : 'Computador', sistema, navegador };
 }
+/* país pelo fuso horário do aparelho: a tabela vem do próprio Intl */
+let fusos = null;
+const oficial = f => { try { return new Intl.DateTimeFormat('en', { timeZone: f }).resolvedOptions().timeZone; } catch { return ''; } };
+export function paisDoFuso(f) {
+  if (!casa(f, FUSO) || !f.includes('/')) return '';
+  if (!fusos) {
+    fusos = new Map(); const L = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', nome = new Intl.DisplayNames('en', { type: 'region', fallback: 'none' });
+    for (const a of L) for (const b of L) { const p = a + b; if (!nome.of(p)) continue; const l = new Intl.Locale('und-' + p); for (const z of (l.getTimeZones?.() ?? l.timeZones ?? [])) { const k = oficial(z); if (k && !fusos.has(k)) fusos.set(k, p); } }
+  }
+  return fusos.get(oficial(f)) ?? '';
+}
 export const limpaPresenca = (c, d) => ({ acesso: casa(c.acesso, UUID) || null, fim: c.fim === true, dados: { ...d, onde: um(c.onde, ONDE), versao: casa(c.versao, VERSAO), fuso: casa(c.fuso, FUSO).slice(0, 40) } });
 export function limpaConta(c, d) {
   const base = { ...d, onde: um(c.onde, ONDE), versao: casa(c.versao, VERSAO) };

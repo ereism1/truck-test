@@ -2,8 +2,9 @@
    Com conta: hora de entrada e saída do online. Contra o computador: só contagem, sem nada que diga quem é. */
 const Registro = (() => {
   const VERSAO = 'oficina', nativo = window.Capacitor?.isNativePlatform?.(), onde = nativo ? (window.Capacitor.getPlatform?.() === 'ios' ? 'iphone' : 'android') : 'site';
+  let fuso = ''; try { fuso = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { }
   const ligado = !!REDE.url && (nativo || location.origin === new URL(REDE.site).origin || window.REGISTRA === true);      // em teste na máquina de alguém, não conta nada
-  const fala = (corpo, token) => fetch(`${REDE.url}/functions/v1/registro`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: REDE.chave, ...(token && { Authorization: `Bearer ${token}` }) }, body: JSON.stringify({ ...corpo, onde, versao: VERSAO }) });
+  const fala = (corpo, token) => fetch(`${REDE.url}/functions/v1/registro`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: REDE.chave, ...(token && { Authorization: `Bearer ${token}` }) }, body: JSON.stringify({ ...corpo, fuso, onde, versao: VERSAO }) });
   const manda = (...a) => { if (ligado) fala(...a).catch(() => { }); };
 
   /* ---------- contra o computador ---------- */
@@ -16,7 +17,7 @@ const Registro = (() => {
   let acesso = null, pega = null, presente = null, bate = 0, token = '', indo = false;
   async function bateu() {
     if (!ligado || !pega || document.hidden || !presente() || indo) return; indo = true;
-    try { token = await pega(); if (token) { const r = await fala({ acao: 'presenca', acesso, fuso: Intl.DateTimeFormat().resolvedOptions().timeZone }, token); if (r.ok) acesso = (await r.json()).acesso; } } catch { } finally { indo = false; }
+    try { token = await pega(); if (token) { const r = await fala({ acao: 'presenca', acesso }, token); if (r.ok) acesso = (await r.json()).acesso; } } catch { } finally { indo = false; }
   }
   const online = {
     entra(pegaToken, estaNoOnline) { pega = pegaToken; presente = estaNoOnline; clearInterval(bate); bate = setInterval(bateu, 120000); bateu(); },
