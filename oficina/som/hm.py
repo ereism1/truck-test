@@ -1,47 +1,42 @@
-"""O "hm" de cada um: a consoante nasal sai do timbre da própria voz e ganha outra melodia (WORLD)."""
-import sys; src=open('vozes.py').read().split("for z in sys.argv[1:]")[0]; exec(src)
+"""O "hm" de cada um: um murmúrio de verdade da própria voz (o "mmm" de "ajá, mmm"), com outra melodia e outra força.
+As pequenas variações de tom e volume são as da voz, e é isso que soa natural. Nada de zumbido montado do zero."""
+src=open('vozes.py').read().split("for z in sys.argv[1:]")[0]; exec(src)
 import pyworld as pw
 from scipy.ndimage import gaussian_filter1d as suave
-BASE={'nico':138,'amancio':104,'lauro':112,'bento':126,'zulmira':214,'nena':232}
-SR=24000; PASSO=5.; rg=np.random.default_rng(11)
-def nasal(q):
-    t,sid,tom,_=E[q]; melhor=None
-    for tx in ('Mmm, mmm, mmm.','Hmm.','Mamá, mamá, mimo.'):
-        a=t.generate(tx,sid=sid,speed=.8/tom); y=np.array(a.samples,float); up,dn=T*100,int(a.sample_rate*100*tom); g=gcd(up,dn); y=np.ascontiguousarray(resample_poly(y,up//g,dn//g))
-        f,tt=pw.harvest(y,SR,f0_floor=65,f0_ceil=420,frame_period=PASSO); s=pw.cheaptrick(y,f,tt,SR); fr=np.linspace(0,SR/2,s.shape[1])
-        e=s.sum(1); ok=(f>0)&(e>.02*e.max()); alto=s[:,(fr>700)&(fr<3500)].sum(1)/(s[:,fr<500].sum(1)+1e-12); alto[~ok]=1e9
-        m=np.array([alto[i:i+7].mean() for i in range(len(alto)-7)]); i=m.argmin()
-        if melhor is None or m[i]<melhor[0]: melhor=(m[i],np.exp(np.log(s[i:i+7]+1e-14).mean(0)),tx)
-    r,env,tx=melhor; fr=np.linspace(0,SR/2,len(env)); env=env/env.max(); k={'nico':1.02,'amancio':.93,'lauro':.96,'bento':1.,'zulmira':1.14,'nena':1.19}[q]
-    mod=sum(10**(g/10)/(1+((fr-f*k)/bw)**2) for f,bw,g in ((270,90,0),(980,150,-13),(2150,230,-18),(3050,300,-23)))*(1-.8*np.exp(-((fr-640*k)/130)**2)); mod=np.maximum(mod,1e-6)*np.where(fr<4200,1,np.exp(-(fr-4200)/900)); mod/=mod.max()
-    env=np.exp(.35*np.log(np.maximum(env,1e-5))+.65*np.log(np.maximum(mod,1e-6)))         # o timbre dele com a ressonância de boca fechada
-    alto=lambda e:e[(fr>700)&(fr<3500)].sum()/e[fr<500].sum(); alvo=.035
-    for _ in range(12): env=env*np.where(fr<450,1,(alvo/alto(env))**np.clip((fr-450)/250,0,1))
-    print('#',q,'nasal de',tx,'agudo/grave %.4f'%alto(env),flush=True); return env/env.max()
+BASE={'nico':140,'amancio':112,'lauro':116,'bento':128,'zulmira':212,'nena':224}; P=5.
+def trecho(q):
+    t,sid,tom,_=E[q]; m=None
+    for tx in ('Ajá, mmm.','Ah, mmm.','Ya, mmm.','Bueno, mmm.','Ajá, hmm.','Ajá, mmmm.'):
+        for v in (.85,.75,.95):
+            a=t.generate(tx,sid=sid,speed=v/tom); y=np.array(a.samples,float); up,dn=T*100,int(a.sample_rate*100*tom); g=gcd(up,dn); y=np.ascontiguousarray(resample_poly(y,up//g,dn//g))
+            f,tt=pw.harvest(y,T,f0_floor=65,f0_ceil=450,frame_period=P); f=pw.stonemask(y,f,tt,T); s=pw.cheaptrick(y,f,tt,T); fr=np.linspace(0,T/2,s.shape[1]); e=s.sum(1)
+            al=10*np.log10(s[:,(fr>700)&(fr<3500)].sum(1)/(s[:,fr<500].sum(1)+1e-15)); ok=(f>0)&(e>.02*e.max())&(al<-14); i=0
+            while i<len(ok):
+                if ok[i]:
+                    j=i
+                    while j<len(ok) and ok[j]: j+=1
+                    if m is None or j-i>m[0]: m=(j-i,f[i:j].copy(),s[i:j].copy(),pw.d4c(y,f,tt,T)[i:j].copy(),tx)
+                    i=j
+                else: i+=1
+    k=3; return (m[0],m[1][k:-k],m[2][k:-k],m[3][k:-k],m[4])
 def curva(p,n): x,y=zip(*p); return np.interp(np.linspace(0,1,n),x,y)
-# dur, melodia (vezes a base), volume, aspereza, brilho, sopro no fim, pico
-FORMA={
- 'normal1':(.40,[(0,.98),(.35,1.12),(1,.92)],[(0,0),(.12,1),(.6,.85),(1,0)],0,1,0,.42),
- 'normal2':(.58,[(0,.95),(.33,.97),(.46,1.08),(.7,1.2),(1,1.08)],[(0,0),(.08,.85),(.30,.7),(.38,.04),(.46,.06),(.56,1),(.8,.8),(1,0)],0,1,0,.42),
- 'ironia1':(.72,[(0,1.02),(.3,.86),(.75,1.36),(1,1.22)],[(0,0),(.12,.7),(.35,.6),(.72,1),(1,0)],0,.8,.05,.32),
- 'ironia2':(.66,[(0,1.38),(.3,1.3),(.42,1.0),(.7,.92),(1,.84)],[(0,0),(.08,.9),(.30,.7),(.38,.05),(.46,.1),(.56,1),(.85,.6),(1,0)],0,.8,.08,.32),
- 'bravo1':(.36,[(0,1.0),(.25,.98),(1,.74)],[(0,0),(.06,1),(.6,.9),(1,0)],.25,1.5,.15,.56),
- 'bravo2':(.52,[(0,1.1),(.2,1.04),(1,.68)],[(0,0),(.05,1),(.7,.95),(1,0)],.5,2.1,.35,.74),
- 'bravo3':(.82,[(0,1.3),(.15,1.2),(.6,.86),(1,.6)],[(0,0),(.04,1),(.75,1),(1,0)],.8,2.9,.6,.92)}
+# duração, melodia, volume, brilho (dB no agudo), sopro na entrada, sopro na saída, força (dB)
+FORMA={'normal1':(.34,[(0,1.0),(.35,1.05),(1,.9)],[(0,0),(.14,1),(.55,.8),(1,0)],3,.5,.1,-20),
+ 'normal2':(.56,[(0,.97),(.34,.95),(.48,1.03),(.72,1.12),(1,1.04)],[(0,0),(.1,.8),(.3,.65),(.4,.12),(.48,.2),(.6,1),(.82,.7),(1,0)],3,.5,.1,-20),
+ 'ironia1':(.54,[(0,.98),(.35,.9),(.8,1.17),(1,1.12)],[(0,0),(.15,.75),(.45,.7),(.75,1),(1,0)],2,.6,.15,-21),
+ 'ironia2':(.5,[(0,1.16),(.3,1.1),(.5,.96),(1,.86)],[(0,0),(.1,1),(.5,.75),(1,0)],2,.6,.25,-21),
+ 'bravo1':(.32,[(0,1.03),(.3,1.0),(1,.84)],[(0,0),(.08,1),(.6,.8),(1,0)],5,.5,.4,-18.5),
+ 'bravo2':(.4,[(0,1.12),(.3,1.06),(1,.82)],[(0,0),(.06,1),(.65,.85),(1,0)],7,.6,.7,-17),
+ 'bravo3':(.5,[(0,1.22),(.25,1.16),(1,.8)],[(0,0),(.05,1),(.7,.9),(1,0)],9,.7,1.,-16)}
 os.makedirs('vozes_hm',exist_ok=True)
 for q in BASE:
-    env=nasal(q); fr=np.linspace(0,SR/2,len(env))
-    for k,(dur,mel,vol,asp,bri,sopro,pico) in FORMA.items():
-        n=int(dur*1000/PASSO); f=BASE[q]*curva(mel,n)*(1+.006*suave(rg.standard_normal(n),3)*3+asp*.025*rg.standard_normal(n))
-        a=curva(vol,n); tilt=np.where(fr<500,1,1+(bri**2-1)*np.clip((fr-500)/700,0,1))
-        s=np.outer(np.maximum(a,1e-3)**2,env*tilt)*1e-2+1e-14; ap=np.clip(.03+.5*np.clip((fr-1500)/6000,0,1)+asp*.2*(fr>600),1e-3,.98); ap=np.tile(ap,(n,1))
-        y=pw.synthesize(f.astype(np.float64),np.ascontiguousarray(s),np.ascontiguousarray(ap),SR,PASSO); t=np.arange(len(y))/SR
-        if asp:                                                       # rosnado: cada dois pulsos um é mais fraco
-            fase=np.cumsum(np.interp(t,np.arange(n)*PASSO/1000,f))/SR; y=y*(1-asp*.45*(.5+.5*np.cos(np.pi*fase*1.0*1)))
-        y/=np.abs(y).max()+1e-9; z=np.concatenate([np.zeros(int(.05*SR)),y,np.zeros(int(.3*SR))]); L=len(z)
-        bafo=sosfilt(butter(2,[400,3200 if q in('zulmira','nena') else 2400],'band',fs=SR,output='sos'),rg.standard_normal(L)); bafo/=np.abs(bafo).max(); tz=np.arange(L)/SR
-        h=np.interp(tz,[0,.035,.09],[0,.10,0]); fim=.05+dur; h+=sopro*np.interp(tz,[fim-.06,fim,fim+.05,fim+.22],[0,.8,.45,0]); z=z+bafo*h
-        if asp: z=np.tanh((1+2.2*asp)*z)
-        ir=rg.standard_normal(int(.25*SR))*np.exp(-np.arange(int(.25*SR))/(.055*SR)); ir/=np.sqrt((ir**2).sum()); w=z.copy(); c=fftconvolve(z,ir)[:L]; w+=.08*c
-        w[-480:]*=np.linspace(1,0,480); w*=pico/np.abs(w).max()
-        nome=f'vozes_hm/{q}-hm-{k}'; sf.write('/tmp/h.wav',w,SR); subprocess.run(['ffmpeg','-y','-loglevel','error','-i','/tmp/h.wav','-ac','1','-b:a','56k',nome+'.mp3'],check=True)
+    L,f,s,ap,tx=trecho(q); fr=np.linspace(0,T/2,s.shape[1]); micro=f/suave(f,9); en=np.sqrt(s.sum(1)); tremor=en/suave(en,12); s=s/s.sum(1)[:,None]; print('#',q,tx,f'{L*5} ms de murmúrio',flush=True)
+    for k,(dur,mel,vol,bri,ent,sai,forca) in FORMA.items():
+        n=int(dur*1000/P); N=len(f); ini=rng.integers(0,max(1,N-n)) if N>n else 0
+        idx=(ini+np.arange(n)) if N>n else np.abs((np.arange(n)+N-1)%(2*N-2)-(N-1)) if N>2 else np.zeros(n,int)      # vai e volta no trecho em vez de esticar
+        a=curva(vol,n)*tremor[idx]**.7; a=suave(a,1.2); F0=BASE[q]*curva(mel,n); F0=suave(F0,4)*micro[idx]
+        tilt=10**(bri*np.clip((fr-450)/450,0,1)/10); A=ap[idx].copy(); sopro=np.interp(np.arange(n)*P,[0,70],[ent,0])+np.interp(np.arange(n)*P,[n*P-90,n*P],[0,sai]); A=np.clip(A+sopro[:,None]*np.clip((fr-200)/900,0,1),1e-4,.999)
+        y=pw.synthesize(np.ascontiguousarray(F0,dtype=np.float64),np.ascontiguousarray((s[idx]*tilt)*np.maximum(a,1e-3)[:,None]**2*1e-2+1e-14),np.ascontiguousarray(A),T,P)
+        y=np.concatenate([y,np.zeros(int(.12*T))]); ir=rng.standard_normal(int(.15*T))*np.exp(-np.arange(int(.15*T))/(.04*T)); ir/=np.sqrt((ir**2).sum()); y=y+.05*fftconvolve(y,ir)[:len(y)]; y[-400:]*=np.linspace(1,0,400); y[:60]*=np.linspace(0,1,60)
+        at=np.abs(y)>.1*np.abs(y).max(); y*=10**(forca/20)/np.sqrt((y[at]**2).mean()); y=np.clip(y,-.98,.98)
+        o=f'vozes_hm/{q}-hm-{k}'; sf.write('/tmp/h.wav',y,T); subprocess.run(['ffmpeg','-y','-loglevel','error','-i','/tmp/h.wav','-ac','1','-b:a','56k',o+'.mp3'],check=True)

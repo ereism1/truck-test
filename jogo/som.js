@@ -2,12 +2,12 @@
    O navegador só libera áudio depois do primeiro toque na tela, então nada carrega antes dele. */
 const Som = (() => {
   const TRILHAS = [['milonga', 45.056], ['milonga2', 52.48], ['milonga3', 38.4], ['milonga4', 43.008]], MARGEM = .15;                              // nome e duração da volta; tem sobra nas pontas pra emendar sem estalo
-  const NIVEL = { musica: .28, baixa: .1, voz: 1, efeito: .8, carta: .9, tique: .7 };
-  const VOZES = ['nico', 'amancio', 'lauro', 'bento', 'zulmira', 'nena'], CANTOS = ['truco', 'retruco', 'vale4', 'envido', 'real', 'falta', 'flor', 'contraflor', 'resto', 'quero', 'naoquero', 'baralho'];
+  const NIVEL = { musica: .28, baixa: .1, voz: 1, efeito: .8, carta: .9, tique: .7, hm: .14 };      // o hm fica abaixo da milonga e bem abaixo dos cantos
+  const VOZES = ['nico', 'amancio', 'lauro', 'bento', 'zulmira', 'nena'], CANTOS = ['truco', 'retruco', 'vale4', 'envido', 'real', 'falta', 'flor', 'contraflor', 'resto', 'quero', 'naoquero', 'baralho', ...[2, 3, 4, 5, 6].flatMap(i => ['quero' + i, 'naoquero' + i])];
   const EFEITOS = ['carta1', 'carta2', 'carta3', 'embaralha', 'dar', 'truco', 'retruco', 'vale4', 'tento', 'tentos', 'tique', 'vez', 'mao', 'ganha', 'perde'];
   const HMS = ['normal1', 'normal2', 'ironia1', 'ironia2', 'bravo1', 'bravo2', 'bravo3'].map(x => 'hm-' + x); let vezHm = false;
   const quer = { efeitos: true, musica: true, vozes: true };
-  let ctx, saida, trilha, laco = null, solto = false, batida = 0, ate = 0, ligando = 0, falando = null, resmungo = null, fimFala = 0, faixa = 0, trocou = 0;
+  let ctx, saida, trilha, laco = null, solto = false, batida = 0, ate = 0, ligando = 0, falando = null, resmungo = null, faixa = 0, trocou = 0;
   const guardado = new Map(), vivos = new Set();
 
   function abre() {
@@ -34,8 +34,8 @@ const Som = (() => {
       const n = ctx.createBufferSource(), g = ctx.createGain(); n.buffer = b; g.gain.value = vol; n.connect(g).connect(saida);
       vivos.add(n); n.onended = () => vivos.delete(n);
       let quando = Math.max(ctx.currentTime, pedido + atraso);
-      if (nome.includes('-hm-')) { cala(true); resmungo = { n, g }; quando = Math.max(quando, fimFala + .06); }
-      else if (nome.startsWith('vozes/')) { cala(); cala(true); falando = { n, g }; fimFala = quando + b.duration; } n.start(quando); return b.duration + atraso;
+      if (nome.includes('-hm-')) { cala(true); resmungo = { n, g }; }
+      else if (nome.startsWith('vozes/')) { cala(); falando = { n, g }; } n.start(quando); return b.duration + atraso;
     } catch { }
   }
   /* um grito por vez: quem canta depois atropela o anterior sem estalo */
@@ -84,10 +84,10 @@ const Som = (() => {
     if (tapa || quer.vozes) abaixa(1.6);
     if (quer.vozes && VOZES.includes(quem) && CANTOS.includes(canto)) solta(`vozes/${quem}-${canto}`, NIVEL.voz, tapa ? .12 : 0, 1);
   }
-  /* o "hm" de quem comenta: normal no elogio, irônico no ditado, brabo de 1 a 3 no palavrão. Espera o grito acabar. */
+  /* o "hm" de quem comenta: normal no elogio, irônico no ditado, brabo de 1 a 3 no palavrão. Sai na mesma hora do comentário. */
   function hm(quem, jeito, nivel = 1) {
     if (!quer.vozes || !VOZES.includes(quem)) return;
-    solta(`vozes/${quem}-hm-${jeito}${jeito === 'bravo' ? nivel : 1 + (vezHm = !vezHm)}`, NIVEL.voz, 0, 1);
+    solta(`vozes/${quem}-hm-${jeito}${jeito === 'bravo' ? nivel : 1 + (vezHm = !vezHm)}`, NIVEL.hm, 0, .35);
   }
   /* deixa na mão as vozes de quem sentou na mesa */
   function chama(quem) { if (solto && quer.vozes) for (const q of quem) for (const c of [...CANTOS, ...HMS]) pega(`vozes/${q}-${c}`).catch(() => { }); }

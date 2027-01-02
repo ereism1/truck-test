@@ -48,7 +48,11 @@ const Jogo = (() => {
     Som.hm(vozDe(p), j.k, braveza[p]);
   }
   const vozes = () => [...new Set(v.gente.map((_, p) => vozDe(p)))];
-  const CANTO = e => (e.t === 'truco' ? ['truco', 'retruco', 'vale4'][e.nivel + (e.sobre === 'truco' ? 2 : 1) - 2] : e.t === 'quero' && e.sobre === 'flor' ? (e.cadeia.length === 1 ? 'flor' : 'quero') : { florjunto: 'flor', achico: 'naoquero' }[e.t] || e.t);
+  /* seis jeitos de querer e de não querer: o balão em português, a voz sempre em espanhol, na mesma ordem de sons/vozes/quero2..6.
+     Sai do estado da partida, e não de sorteio, pra todo mundo no online ver e ouvir a mesma coisa */
+  const QUER = { quero: ['Quero!', 'Quero muito!', 'Vou querer!', 'Claro que quero!', 'Como é que não vou querer!', 'Quero, e com gosto!'], naoquero: ['Não quero.', 'Ia querer, mas não quero!', 'Assim não quero!', 'Hoje não quero!', 'Essa eu não quero!', 'Nem de graça eu quero!'] };
+  const jeitoDeQuerer = e => (v.pts[0] * 5 + v.pts[1] * 7 + e.p * 11 + v.mesa.length * 3 + v.mano + { envido: 0, truco: 4, flor: 1 }[e.sobre || 'envido'] + (e.cadeia?.length || 0)) % 6;
+  const CANTO = e => (e.t === 'truco' ? ['truco', 'retruco', 'vale4'][e.nivel + (e.sobre === 'truco' ? 2 : 1) - 2] : e.t === 'quero' && e.sobre === 'flor' ? (e.cadeia.length === 1 ? 'flor' : 'quero') : QUER[e.t] ? e.t + (jeitoDeQuerer(e) ? jeitoDeQuerer(e) + 1 : '') : { florjunto: 'flor', achico: 'naoquero' }[e.t] || e.t);
 
   /* ---------- falas ---------- */
   const SINAL = { '1E': ['o espadão', 'Espadão'], '1P': ['o bastião', 'Bastião'], '7E': ['o 7 de espadas', '7 espada'], '7O': ['o 7 de ouros', '7 ouro'], 3: ['um três', 'Um 3'], 2: ['um dois', 'Um 2'] };
@@ -66,8 +70,8 @@ const Jogo = (() => {
       case 'resto': return ['Contra-flor e o resto!', q('falta')];
       case 'achico': return ['Com flor me achico.', ''];
       case 'truco': return [e.sobre === 'truco' ? `Quero ${NOMES[e.nivel + 2].toLowerCase()}!` : NOMES[e.nivel + 1] + '!', q(e.escapa ? 'escapa' : ['truco', 'retruco', 'vale4'][sobe - 2])];
-      case 'quero': return [e.sobre === 'flor' ? (e.cadeia.length === 1 ? 'Flor também!' : 'Com flor, quero!') : 'Quero!', q('quero')];
-      case 'naoquero': return ['Não quero.', q(e.sobre === 'truco' ? 'correu_truco' : 'correu_envido')];
+      case 'quero': return [e.sobre === 'flor' ? (e.cadeia.length === 1 ? 'Flor também!' : 'Com flor, quero!') : QUER.quero[jeitoDeQuerer(e)], q('quero')];
+      case 'naoquero': return [QUER.naoquero[jeitoDeQuerer(e)], q(e.sobre === 'truco' ? 'correu_truco' : 'correu_envido')];
       case 'canta': return [String(e.n), ''];
       case 'boas': return ['São boas.', ''];
       case 'baralho': return ['Me vou ao baralho.', ''];
@@ -92,7 +96,7 @@ const Jogo = (() => {
   async function fala(e) {
     const t = texto(e); if (!t) return;
     balao(e.p, ...t); if (e.t === 'truco') vibra('truco'); Som.canta(vozDe(e.p), CANTO(e)); if (t[1]) resmunga(e.p, t[1]);
-    await espera(e.p !== v.p ? 900 + t[1].length * 14 : 550);
+    await espera(e.p !== v.p ? 900 + t[1].length * 14 + Math.max(0, t[0].length - 10) * 25 : 550);
   }
   function cala(p) { const el = elBalao(p); if (el) el.hidden = true; if (p !== v.p && !emTime()) $('quemsou').style.visibility = ''; }
   const calaTodos = () => { $('minha').hidden = $('fala').hidden = true; $('quemsou').style.visibility = ''; $('roda').querySelectorAll('.fala').forEach(x => { x.hidden = true; }); };
@@ -212,21 +216,31 @@ const Jogo = (() => {
     }
   }
   const quemLevou = w => (w === Motor.PARDA ? 'Parda' : emTime() ? (nosso(w) ? 'Nossa' : 'Deles') : w === v.p ? 'Tua' : fonte.online ? apelido(G(w)) : Partida.PERFIL[G(w).rival]?.fem ? 'Dela' : 'Dele');
+  /* quem fez a 1ª, a 2ª e a 3ª: cor do time, de quem foi e, em dupla e trio, o nome de quem ganhou */
+  let fechadas = 0;
+  function maos() {
+    const l = [0, 1, 2].map(i => v.mesa[i]?.venc ?? null), n = l.filter(x => x !== null).length;
+    $('maos').innerHTML = l.map((w, i) => {
+      const quem = w === null ? '' : quemLevou(w), nome = w !== null && w !== Motor.PARDA && emTime() ? (w === v.p ? 'Tu' : apelido(G(w))) : '';
+      return `<li class="${w === null ? (i === n && !v.fim ? 'agora' : '') : w === Motor.PARDA ? 'parda' : nosso(w) ? 'nos' : 'eles'}${i === n - 1 && n > fechadas ? ' novo' : ''}"><b>${i + 1}ª</b><span>${w === null ? '<i class="so-leitor">ainda não saiu</i>' : esc(quem)}${nome ? `<small>${esc(nome)}</small>` : ''}</span></li>`;
+    }).join(''); fechadas = n;
+  }
   function mesa(nova) {
+    maos();
     if (emTime()) return mesaDeTime(nova);
     const o = outro();
     $('vazas').className = '';
     $('vazas').innerHTML = [0, 1, 2].map(i => {
       const x = v.mesa[i], tem = x && (x.cartas[0] || x.cartas[1]);
       const c = p => x?.cartas[p] ? Arte.carta(x.cartas[p], `p${p === v.p ? 0 : 1}${x.venc === p ? ' ganha' : x.venc === 1 - p ? ' perde' : ''}${nova && nova.i === i && nova.p === p ? ' chega' : ''}`) : '';
-      return `<div class="vaza"><div class="pilha${tem ? ' tem' : ''}">${c(o)}${c(v.p)}</div><p>${!x || x.venc === null ? '' : esc(quemLevou(x.venc))}</p></div>`;
+      return `<div class="vaza"><div class="pilha${tem ? ' tem' : ''}">${c(o)}${c(v.p)}</div></div>`;
     }).join('');
     vale(); $('verso').innerHTML = '<i></i>'.repeat(v.nResta[o]);
   }
   /* em time: a vaza do momento no centro, cada carta do lado de quem jogou; as fechadas ficam miúdas em cima */
   function mesaDeTime(nova) {
     let i = v.mesa.length - 1; if (i && !v.mesa[i].cartas.some(Boolean)) i--;
-    const at = v.mesa[i], mini = v.mesa.slice(0, i).map(x => { const c = x.cartas.map((k, p) => k && Arte.carta(k, x.venc === p ? 'ganha' : 'perde')).filter(Boolean); return `<div><span>${c.join('')}</span><p>${quemLevou(x.venc)}</p></div>`; }).join('');
+    const at = v.mesa[i], mini = v.mesa.slice(0, i).map(x => { const c = x.cartas.map((k, p) => k && Arte.carta(k, x.venc === p ? 'ganha' : 'perde')).filter(Boolean); return `<div><span>${c.join('')}</span></div>`; }).join('');
     const topo = at.venc === null && at.cartas.some(Boolean) ? Math.max(...at.cartas.filter(Boolean).map(Motor.forca)) : -1;
     $('vazas').className = `turma t${v.n}`;
     $('vazas').innerHTML = `<div id="feitas">${mini}</div><div class="centro">${Array.from({ length: v.n }, (_, k) => { const p = (v.p + k) % v.n, c = at.cartas[p]; return `<div class="s${k}${c ? '' : ' vago'}${v.ativos.includes(p) ? '' : ' longe'}">${c ? Arte.carta(c, `${at.venc !== null ? (at.venc === p ? 'ganha' : 'perde') : Motor.forca(c) === topo ? 'ganha' : ''}${nova && nova.p === p && nova.i === i ? ' chega' : ''}`) : ''}</div>`; }).join('')}</div>`;

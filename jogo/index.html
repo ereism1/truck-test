@@ -119,6 +119,13 @@ h1,h2,h3{font-family:var(--t);font-weight:400;line-height:1.05;margin:0}
 #mesa::after{top:100%}#mesa::before{bottom:100%;scale:1 -1}
 #vale,.vaza p{text-shadow:0 1px 3px #300,0 0 6px #300}
 #vale{text-align:center;font-weight:700;font-size:16px;margin:0 0 6px;min-height:24px;line-height:1.3;text-wrap:balance}
+#maos{list-style:none;display:flex;justify-content:center;gap:6px;margin:0 0 6px;padding:0}
+#maos li{display:flex;align-items:center;gap:7px;min-width:86px;min-height:34px;padding:2px 12px 2px 5px;border-radius:18px;font-size:15px;font-weight:800;line-height:1.05;background:#12080499;color:var(--claro);border:2px dashed #ffe9c05c}
+#maos b{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#0005;font-size:14px;flex:none}#maos small{display:block;font-size:13px;font-weight:700;opacity:.85;white-space:nowrap}
+#maos .agora{border-color:var(--milho)}#maos .nos{background:var(--milho);color:var(--tinta);border:2px solid #fff0c4}#maos .nos b{background:var(--tinta);color:var(--milho)}
+#maos .eles{background:#1b0d08;border:2px solid #ff8d78}#maos .eles b{background:#ff8d78;color:#1b0d08}#maos .parda{background:#d9c9a8;color:var(--tinta);border:2px solid #fff0d2}#maos .parda b{background:#26130d;color:#f8edd2}
+#maos .novo{animation:carimba .4s cubic-bezier(.2,1.5,.4,1)}@keyframes carimba{from{scale:1.5;opacity:0}}@media(prefers-reduced-motion:reduce){#maos .novo{animation:none}}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #vazas{display:grid;grid-template-columns:repeat(3,calc(var(--c)*1.3));justify-content:center;gap:clamp(4px,2vw,28px)}
 .vaza{display:grid;justify-items:center}
 .pilha{position:relative;width:calc(var(--c)*1.3);height:calc(var(--c)*2.12)}
@@ -150,7 +157,7 @@ h1,h2,h3{font-family:var(--t);font-weight:400;line-height:1.05;margin:0}
 #mostra img{width:calc(var(--c)*.6)}
 </style>
 <section id="mesa" aria-label="Mesa">
-<p id="vale"></p><div id="vazas"></div><div id="recado" class="fala" hidden aria-live="polite"></div>
+<ol id="maos" aria-label="Quem fez cada mão"></ol><p id="vale"></p><div id="vazas"></div><div id="recado" class="fala" hidden aria-live="polite"></div>
 </section>
 
 <style>
@@ -212,8 +219,9 @@ kbd{display:none}
 #fim{margin:16px 0 14px}
 }
 @media(max-width:859px) and (orientation:portrait){.turma{--c:min(16.5vw,calc(var(--vh)*8.1))}.turma #acoes{min-height:126px}.turma #placar .lado{padding:4px 10px}.turma #mesa{margin-block:6px}}
-@media(max-height:640px) and (max-width:560px){.turma .gente{--f:44px}.turma{--c:min(15vw,calc(var(--vh)*6.9))!important}.turma #acoes{min-height:112px!important}#rival{padding-bottom:4px}#retrato{width:52px}#rival p{display:none}#placar{padding-bottom:4px}#mesa{margin-block:6px}:root{--c:min(17vw,calc(var(--vh)*7.8))}#acoes{min-height:116px;padding-bottom:4px}#topo button{min-height:40px}#mao{padding-top:12px}}
+@media(max-height:640px) and (max-width:560px){#maos{margin-bottom:2px}#maos li{min-height:31px;padding-block:0}#maos b{width:24px;height:24px}#vale{min-height:20px;margin-bottom:2px}.turma .gente{--f:44px}.turma{--c:min(15vw,calc(var(--vh)*6.9))!important}.turma #acoes{min-height:112px!important}#rival{padding-bottom:4px}#retrato{width:52px}#rival p{display:none}#placar{padding-bottom:4px}#mesa{margin-block:6px}:root{--c:min(17vw,calc(var(--vh)*7.8))}#acoes{min-height:116px;padding-bottom:4px}#topo button{min-height:40px}#mao{padding-top:12px}}
 @media(orientation:landscape) and (max-height:560px){
+#maos{margin-bottom:2px}#maos li{min-height:30px;padding-block:0}.turma #maos{position:absolute;left:12px;top:50%;translate:0 -50%;flex-direction:column;margin:0}
 :root{--c:min(calc(var(--vh)*15.9),8vw)}
 #jogo{grid-template:"topo mesa acoes" auto "rival mesa acoes" auto "placar mesa acoes" 1fr "placar mao acoes" auto/minmax(0,170px) minmax(0,1fr) minmax(0,184px)}
 #topo{flex-wrap:wrap;padding:0 4px}.turma#jogo{grid-template:"topo rival acoes" auto "placar mesa acoes" 1fr "placar mao acoes" auto/minmax(0,150px) minmax(0,1fr) minmax(0,176px)}.turma #roda{padding:2px 4px 0}.turma .gente{--f:40px;margin-top:0!important}.gente h3{font-size:13px;margin-top:1px}.gente .diz{font-size:13px;min-height:0;position:absolute;left:calc(50% + 24px);top:4px;text-align:left;width:max-content;max-width:70px}.seis .gente .diz{max-width:44px;line-height:1}.turma #mesa{margin:8px 8px;padding-block:calc(var(--fx) + 1px)}.turma{--c:min(calc(var(--vh)*11.6),7vw)}.turma .lado h3 span{display:none}.turma #vale{margin:0}.gente .hm{top:28px}.turma #placar{padding-top:6px}
