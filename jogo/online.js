@@ -192,7 +192,7 @@ const Online = (() => {
   async function retoma() { const p = await pede('estado').catch(() => null); if (p?.atos?.some(x => x.v && x.v.vencedor === null)) return recebe({ ...p, atos: p.atos.slice(-1) }); sala = null; eu.sala = null; if (tela !== 'salao') { tela = ''; const e = eu; mostra('espera', 'Jogar online', '<p class="miolo">Fechando a partida anterior…</p>'); await dorme(600); if (e === eu) return salao(); } }
   function fecha() { clearInterval(partida?.vigia); partida = null; sala = null; Jogo.para(); if ($('d-fora').open) $('d-fora').close(); }
   const fonte = p => ({
-    online: true, visao: () => p.v, robo: () => null,
+    online: true, sala: p.id, visao: () => p.v, robo: () => null,
     age: a => manda('jogar', { a: a.t === 'carta' ? { t: 'carta', i: a.i } : { t: a.t } }), sinal: k => manda('sinal', { k }), tempo: () => manda('tempo'), proxima: () => manda('proxima'),
     manda: texto => pede('recado', { texto }).catch(e => avisa(e.message)), ficha: id => ficha(id).catch(reclama),
     denovo: () => { fecha(); salao().catch(reclama); },

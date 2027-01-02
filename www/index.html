@@ -16,10 +16,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="fontes/fontes.css">
 <style>
+/* três cenários de mesa e toalha; o da partida é sorteado em jogo.js */
+:root{--i-madeira:url(img/madeira.jpg);--i-pano:url(img/pala.jpg);--i-faixa:url(img/faixa.png);--i-franja:url(img/franja.png);--sombra:#1c030399;--luz:#ffb45a30;--contra:#300}
+:root[data-cena="2"]{--i-madeira:url(img/madeira2.jpg);--i-pano:url(img/pano2.jpg);--i-faixa:url(img/faixa2.png);--i-franja:url(img/franja2.png);--sombra:#1a0b02a6;--luz:#ffd08a2b;--contra:#1a0b02;--madeira:#1c231d}
+:root[data-cena="3"]{--i-madeira:url(img/madeira3.jpg);--i-pano:url(img/pano3.jpg);--i-faixa:url(img/faixa3.png);--i-franja:url(img/franja3.png);--sombra:#030817a6;--luz:#ffc46a26;--contra:#020713;--madeira:#3a2412}
 :root{color-scheme:dark;--sat:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--sab:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px));--sal:var(--safe-area-inset-left,env(safe-area-inset-left,0px));--sar:var(--safe-area-inset-right,env(safe-area-inset-right,0px));--vh:calc((100vh - var(--sat) - var(--sab))/100);--madeira:#2c1610;--tabua:#3b2017;--pala:#a8271f;--pala2:#7d1914;--papel:#f8edd2;--tinta:#26130d;--milho:#f6bd3b;--claro:#fbeed8;--c:min(17.5vw,calc(var(--vh)*8.7));--fr:7px;--t:"Alfa Slab One",Rockwell,Georgia,serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;overscroll-behavior:none}
-body{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;margin:0;padding:var(--sat) var(--sar) var(--sab) var(--sal);color:var(--claro);font:500 16px/1.4 "Alegreya Sans","Trebuchet MS",sans-serif;overflow-x:clip;background:radial-gradient(ellipse 80% 65% at 50% 38%,#ffb45a30,#0000 60%),radial-gradient(ellipse 95% 90% at 50% 42%,#0000 45%,#0a0402c4),url(img/madeira.jpg) center/max(100%,900px) auto,var(--madeira)}
+body{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;margin:0;padding:var(--sat) var(--sar) var(--sab) var(--sal);color:var(--claro);font:500 16px/1.4 "Alegreya Sans","Trebuchet MS",sans-serif;overflow-x:clip;background:radial-gradient(ellipse 80% 65% at 50% 38%,var(--luz),#0000 60%),radial-gradient(ellipse 95% 90% at 50% 42%,#0000 45%,#0a0402c4),var(--i-madeira) center/max(100%,900px) auto,var(--madeira)}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--milho);outline-offset:3px}
 img{-webkit-user-drag:none;user-select:none}
@@ -51,7 +55,7 @@ h1,h2,h3{font-family:var(--t);font-weight:400;line-height:1.05;margin:0}
 <style>
 #jogo{min-height:100%;display:grid;grid-template:"topo" auto "rival" auto "placar" auto "mesa" 1fr "mao" auto "acoes" auto/minmax(0,1fr);max-width:1280px;margin:auto}
 #topo{grid-area:topo;display:flex;align-items:center;gap:4px;padding:2px 8px}
-#topo,#rival h2,#rival p,#aviso,#historico{text-shadow:0 1px 3px #000,0 0 8px #0009}
+#topo,#rival h2,#rival p,#aviso,#feitos h3{text-shadow:0 1px 3px #000,0 0 8px #0009}
 #topo b{display:none;font:400 24px/1 var(--t);color:var(--milho);margin:0 auto}
 #topo button{min-height:44px;padding:0 10px;font-weight:700}
 #topo button:first-child{margin-right:auto}
@@ -115,21 +119,21 @@ h1,h2,h3{font-family:var(--t);font-weight:400;line-height:1.05;margin:0}
 .feijoes i.on:nth-child(4n+1){background-position-x:33.33%;rotate:14deg}.feijoes i.on:nth-child(4n+2){background-position-x:66.67%;rotate:-10deg}.feijoes i.on:nth-child(4n+3){background-position-x:100%;rotate:24deg}
 .feijoes i.novo{animation:cai .4s backwards}
 @keyframes cai{from{transform:translateY(-16px) scale(1.7);opacity:0}}
-#historico{display:none}
+#feitos{margin-top:8px}#feitos h3{display:none}
 </style>
 <section id="placar" aria-label="Placar">
 <div id="tentos"></div>
-<div id="historico"><h3>Últimas voltas</h3><ol id="voltas"></ol></div>
+<div id="feitos"><h3>Quem fez cada mão</h3><ol id="maos"></ol></div>
 </section>
 
 <style>
-#mesa{grid-area:mesa;position:relative;--fx:36px;margin:12px 16px;padding:calc(var(--fx) + 12px) 8px calc(var(--fx) + 6px);display:grid;align-content:center;box-shadow:0 8px 20px #000b;background:linear-gradient(90deg,#0006,#0000 7%,#ffffff0f 21%,#0000 30%,#0002 52%,#ffffff0d 63%,#0000 74%,#0006),radial-gradient(ellipse 75% 90% at 50% 40%,#0000 40%,#1c030399),url(img/faixa.png) center top/auto var(--fx) repeat-x,url(img/faixa.png) center bottom/auto var(--fx) repeat-x,url(img/pala.jpg) center/192px}
-#mesa::before,#mesa::after{content:"";position:absolute;left:0;right:0;height:17px;background:url(img/franja.png) center top/auto 17px repeat-x;filter:drop-shadow(0 3px 2px #000a)}
+#mesa{grid-area:mesa;position:relative;--fx:36px;margin:12px 16px;padding:calc(var(--fx) + 12px) 8px calc(var(--fx) + 6px);display:grid;align-content:center;box-shadow:0 8px 20px #000b;background:linear-gradient(90deg,#0006,#0000 7%,#ffffff0f 21%,#0000 30%,#0002 52%,#ffffff0d 63%,#0000 74%,#0006),radial-gradient(ellipse 75% 90% at 50% 40%,#0000 40%,var(--sombra)),var(--i-faixa) center top/auto var(--fx) repeat-x,var(--i-faixa) center bottom/auto var(--fx) repeat-x,var(--i-pano) center/192px}
+#mesa::before,#mesa::after{content:"";position:absolute;left:0;right:0;height:17px;background:var(--i-franja) center top/auto 17px repeat-x;filter:drop-shadow(0 3px 2px #000a)}
 #mesa::after{top:100%}#mesa::before{bottom:100%;scale:1 -1}
-#vale,.vaza p{text-shadow:0 1px 3px #300,0 0 6px #300}
+#vale{text-shadow:0 1px 3px var(--contra),0 0 6px var(--contra),0 0 10px var(--contra)}
 #vale{text-align:center;font-weight:700;font-size:16px;margin:0 0 6px;min-height:24px;line-height:1.3;text-wrap:balance}
-#maos{list-style:none;display:flex;justify-content:center;gap:6px;margin:0 0 6px;padding:0}
-#maos li{display:flex;align-items:center;gap:7px;min-width:86px;min-height:34px;padding:2px 12px 2px 5px;border-radius:18px;font-size:15px;font-weight:800;line-height:1.05;background:#12080499;color:var(--claro);border:2px dashed #ffe9c05c}
+#maos{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:0}
+#maos li{display:flex;align-items:center;gap:7px;min-width:0;min-height:34px;padding:2px 12px 2px 5px;border-radius:18px;font-size:15px;font-weight:800;line-height:1.05;background:#12080499;color:var(--claro);border:2px dashed #ffe9c05c}
 #maos b{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#0005;font-size:14px;flex:none}#maos small{display:block;font-size:13px;font-weight:700;opacity:.85;white-space:nowrap}
 #maos .agora{border-color:var(--milho)}#maos .nos{background:var(--milho);color:var(--tinta);border:2px solid #fff0c4}#maos .nos b{background:var(--tinta);color:var(--milho)}
 #maos .eles{background:#1b0d08;border:2px solid #ff8d78}#maos .eles b{background:#ff8d78;color:#1b0d08}#maos .parda{background:#d9c9a8;color:var(--tinta);border:2px solid #fff0d2}#maos .parda b{background:#26130d;color:#f8edd2}
@@ -146,7 +150,6 @@ h1,h2,h3{font-family:var(--t);font-weight:400;line-height:1.05;margin:0}
 #recado::after{content:"";position:absolute;left:50%;top:100%;margin-left:-9px;border:9px solid #0000;border-top:12px solid var(--milho);border-bottom:0}
 .pilha::before{content:"";position:absolute;inset:12% 14%;border:2px dashed #ffe9c04d;border-radius:8px}
 .pilha.tem::before{display:none}
-.vaza p{margin:3px 0 0;font-size:14px;font-weight:700;min-height:20px}
 #vazas.turma{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:clamp(8px,3vw,40px)}
 #feitas{display:grid;gap:4px;justify-items:center}#feitas:empty{display:none}#feitas span{display:flex;padding-left:calc(var(--c)*.2)}#feitas img{width:calc(var(--c)*.36);margin-left:calc(var(--c)*-.2);box-shadow:0 1px 3px #000a}#feitas img.perde{filter:brightness(.66)}#feitas img.ganha{translate:0 -4px;z-index:1}#feitas p{margin:0;font-size:13px;font-weight:700;text-shadow:0 1px 3px #300}
 .centro{position:relative;display:grid;--k:calc(var(--c)*.94);--h:calc(var(--k)*1.55)}
@@ -166,7 +169,7 @@ h1,h2,h3{font-family:var(--t);font-weight:400;line-height:1.05;margin:0}
 #mostra img{width:calc(var(--c)*.6)}
 </style>
 <section id="mesa" aria-label="Mesa">
-<ol id="maos" aria-label="Quem fez cada mão"></ol><p id="vale"></p><div id="vazas"></div><div id="recado" class="fala" hidden aria-live="polite"></div>
+<p id="vale"></p><div id="vazas"></div><div id="recado" class="fala" hidden aria-live="polite"></div>
 </section>
 
 <style>
@@ -223,22 +226,21 @@ kbd{display:none}
 #fala{order:-1;position:relative;top:auto;translate:none;width:fit-content;min-height:96px;display:grid;align-content:center}#fala[hidden]{display:grid;visibility:hidden}
 #fala::before{left:50%;top:100%;margin:0 0 0 -8px;border:8px solid #0000;border-top-color:var(--papel);border-bottom:0}
 #tentos{grid-template-columns:1fr}.lado{padding:12px}.lado strong{font-size:40px}
-#historico{display:block;margin-top:18px}#historico h3{font-size:17px}#voltas{padding:0;margin:8px 0;list-style:none;font-size:15px}#voltas li{padding:5px 0;border-top:1px solid #ffffff22}
+#feitos{margin-top:18px}#feitos h3{display:block;font-size:17px;margin-bottom:10px}#maos{grid-template-columns:1fr}#maos li{min-height:50px;font-size:18px;border-radius:12px;padding:4px 14px 4px 9px;gap:11px}#maos b{width:34px;height:34px;font-size:16px}#maos small{font-size:15px}
 #mesa{--fx:48px;margin:18px 0}
 #fim{margin:16px 0 14px}
 }
 @media(max-width:859px) and (orientation:portrait){.turma{--c:min(16.5vw,calc(var(--vh)*8.1))}.turma #acoes{min-height:126px}.turma #placar .lado{padding:4px 10px}.turma #mesa{margin-block:6px}}
-@media(max-height:640px) and (max-width:560px){#maos{margin-bottom:2px}#maos li{min-height:31px;padding-block:0}#maos b{width:24px;height:24px}#vale{min-height:20px;margin-bottom:2px}.turma .gente{--f:44px}.turma{--c:min(15vw,calc(var(--vh)*6.9))!important}.turma #acoes{min-height:112px!important}#rival{padding-bottom:4px}#retrato{width:52px}#rival p{display:none}#placar{padding-bottom:4px}#mesa{margin-block:6px}:root{--c:min(17vw,calc(var(--vh)*7.8))}#acoes{min-height:116px;padding-bottom:4px}#topo button{min-height:40px}#mao{padding-top:12px}}
+@media(max-height:640px) and (max-width:560px){#feitos{margin-top:5px}#maos li{min-height:31px;padding-block:0}#maos b{width:24px;height:24px}#vale{min-height:20px;margin-bottom:2px}.turma .gente{--f:44px}.turma{--c:min(15vw,calc(var(--vh)*6.9))!important}.turma #acoes{min-height:112px!important}#rival{padding-bottom:4px}#retrato{width:52px}#rival p{display:none}#placar{padding-bottom:4px}#mesa{margin-block:6px}:root{--c:min(17vw,calc(var(--vh)*7.8))}#acoes{min-height:116px;padding-bottom:4px}#topo button{min-height:40px}#mao{padding-top:12px}}
 @media(orientation:landscape) and (max-height:560px){
-#maos{margin-bottom:2px}#maos li{min-height:30px;padding-block:0}.turma #maos{position:absolute;left:12px;top:50%;translate:0 -50%;flex-direction:column;margin:0}
 :root{--c:min(calc(var(--vh)*15.9),8vw)}
 #jogo{grid-template:"topo mesa acoes" auto "rival mesa acoes" auto "placar mesa acoes" 1fr "placar mao acoes" auto/minmax(0,170px) minmax(0,1fr) minmax(0,184px)}
 #topo{flex-wrap:wrap;padding:0 4px}.turma#jogo{grid-template:"topo rival acoes" auto "placar mesa acoes" 1fr "placar mao acoes" auto/minmax(0,150px) minmax(0,1fr) minmax(0,176px)}.turma #roda{padding:2px 4px 0}.turma .gente{--f:40px;margin-top:0!important}.gente h3{font-size:13px;margin-top:1px}.gente .diz{font-size:13px;min-height:0;position:absolute;left:calc(50% + 24px);top:4px;text-align:left;width:max-content;max-width:70px}.seis .gente .diz{max-width:44px;line-height:1}.turma #mesa{margin:8px 8px;padding-block:calc(var(--fx) + 1px)}.turma{--c:min(calc(var(--vh)*11.6),7vw)}.turma .lado h3 span{display:none}.turma #vale{margin:0}.gente .hm{top:28px}.turma #placar{padding-top:6px}
 #topo b{display:none}#topo button{font-size:15px;min-height:40px;padding:0 6px}#topo button:first-child{margin:0}#b-ordem{order:3}
 #rival{display:grid;grid-template-columns:auto 1fr;padding:0 0 4px 10px;gap:8px;text-align:left}#retrato{width:58px}#rival h2{font-size:16px}#rival p,#verso{display:none}#papo{display:block;position:relative}
 #fala{position:absolute;top:50%;translate:0 -50%;width:max-content;max-width:min(300px,38vw);text-align:left;min-height:0;font-size:15px;padding:6px 10px;display:block}#fala b{font-size:16px}#fala::before{left:-9px;top:50%;margin:-7px 0 0;border:7px solid #0000;border-right:10px solid var(--papel);border-left:0}
-#placar{padding:0 0 0 10px}#tentos{grid-template-columns:1fr;gap:6px}.lado{padding:5px 8px}.lado strong{font-size:26px}.feijoes{grid-template-columns:repeat(8,1fr);gap:1px 0}#historico{display:none}
-#mesa{--fx:20px;margin:12px 10px 10px;padding:calc(var(--fx) + 2px) 4px calc(var(--fx) + 1px)}#mesa::before,#mesa::after{height:9px;background-size:auto 9px}#vale{font-size:14px;margin-bottom:2px;min-height:19px}.vaza p{margin:0;min-height:18px}
+#placar{padding:0 0 0 10px}#tentos{grid-template-columns:1fr;gap:6px}.lado{padding:5px 8px}.lado strong{font-size:26px}.feijoes{grid-template-columns:repeat(8,1fr);gap:1px 0}#jogo{overflow-y:clip}#feitos{margin-top:6px}#feitos h3{display:none}#maos{grid-template-columns:1fr;gap:4px}#maos li{min-height:28px;font-size:14px;padding:0 10px 0 3px;border-radius:15px}#maos b{width:23px;height:23px;font-size:13px}#maos li span{display:flex;gap:5px;align-items:baseline;overflow:hidden}#maos small{font-size:13px}
+#mesa{--fx:20px;margin:12px 10px 10px;padding:calc(var(--fx) + 2px) 4px calc(var(--fx) + 1px)}#mesa::before,#mesa::after{height:9px;background-size:auto 9px}#vale{font-size:14px;margin-bottom:2px;min-height:19px}
 #mao{padding:4px 0 0}#cartas{min-height:calc(var(--c)*1.9)}#minha{top:-14px}
 #acoes{padding:8px 10px 8px 0;align-self:center;min-height:0}#botoes{display:grid;grid-template-columns:1fr;gap:6px}#botoes .canto{min-height:40px;padding:2px 8px 3px;grid-column:auto}#aviso{font-size:14px}
 #fim{grid-row:topo-start/acoes-end;grid-column:acoes;margin:8px 8px 8px 0;padding:8px}#fim h2{font-size:20px}#fim p{font-size:14px}#mostra img{width:46px}

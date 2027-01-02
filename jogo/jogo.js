@@ -198,7 +198,6 @@ const Jogo = (() => {
   function placar() {
     $('tentos').innerHTML = lado(eu(), emTime() ? 'Nós' : 'Tu') + lado(1 - eu(), eles());
     vistos = v.pts.slice();
-    $('voltas').innerHTML = voltas.slice(-6).reverse().map(x => `<li>${esc(x)}</li>`).join('') || '<li>A partida recém começou.</li>';
   }
   /* roda de duplas e trios: da esquerda pra direita, na ordem de quem senta à minha volta */
   function roda() {
@@ -422,9 +421,15 @@ const Jogo = (() => {
     if (fonte.online) { $('b-prox').disabled = true; $('b-prox').textContent = 'Esperando os outros…'; }
     fonte.proxima();
   }
+  /* mesa e toalha da partida: sorteio sem repetir o da anterior. No online sai do código da sala, pra ser o mesmo pra todo mundo */
+  let cena = 1;
+  function sorteiaCena(chave) {
+    if (chave) return 1 + [...String(chave)].reduce((t, c) => (t * 31 + c.charCodeAt(0)) >>> 0, 7) % 3;
+    const n = sorteia([1, 2, 3].filter(x => x !== le('truco-gauderio-cena', {}).n)); grava('truco-gauderio-cena', { n }); return n;
+  }
   /* abre a mesa com uma fonte nova (ou retomada) */
   function entra(f, d = {}) {
-    geracao++; ocupado = enviando = andando = false; fila = []; fonte = f; v = f.visao(); vistos = d.voltas ? v.pts.slice() : [0, 0]; voltas = d.voltas || []; prosa = d.prosa || []; nota = ''; zera = true; dando = !d.voltas; braveza = {};
+    geracao++; ocupado = enviando = andando = false; fila = []; fonte = f; v = f.visao(); vistos = d.voltas ? v.pts.slice() : [0, 0]; voltas = d.voltas || []; prosa = d.prosa || []; nota = ''; zera = true; dando = !d.voltas; braveza = {}; cena = [1, 2, 3].includes(d.cena) ? d.cena : sorteiaCena(f.sala);
     conversa++; $('recado').hidden = true; desliga(); $('roda').innerHTML = ''; calaTodos();
     if (!emTime()) { const g = G(outro()); $('retrato').innerHTML = foto(g); $('nome').textContent = g.nome; $('jeito').textContent = g.rival ? JEITO[g.rival][0] : g.saiu ? 'Saiu da mesa' : ''; }
     mostra('jogo'); guarda(); if (!fonte.online && v.vencedor === null) Registro.partida.abre(v.gente.length, emTime() ? '' : G(outro()).rival, !d.voltas);
@@ -449,12 +454,12 @@ const Jogo = (() => {
   }
   function nova(gente, flor, testa, placarDe) { entra(Local(Partida.nova({ gente, flor, testa }), placarDe)); }
   const guarda = () => { if (fonte && !fonte.online) grava(CHAVE, estado()); };
-  const estado = () => (fonte && !fonte.online ? { P: fonte.P, placar: fonte.placar, voltas, prosa, tela: $('jogo').hidden ? 'menu' : 'jogo' } : guardado());
+  const estado = () => (fonte && !fonte.online ? { P: fonte.P, placar: fonte.placar, voltas, prosa, cena, tela: $('jogo').hidden ? 'menu' : 'jogo' } : guardado());
   function guardado() { try { return JSON.parse(localStorage.getItem(CHAVE)); } catch { return null; } }
   let salvo = null;
 
   /* ---------- menu ---------- */
-  function mostra(tela) { for (const t of ['menu', 'jogo', 'online']) $(t).hidden = t !== tela; scrollTo(0, 0); }
+  function mostra(tela) { for (const t of ['menu', 'jogo', 'online']) $(t).hidden = t !== tela; document.documentElement.dataset.cena = tela === 'jogo' ? cena : 1; scrollTo(0, 0); }
   function para() { Registro.partida.fecha(); if (fonte && !$('jogo').hidden) Som.troca(); geracao++; ocupado = andando = enviando = false; fila = []; conversa++; $('recado').hidden = true; desliga(); clearInterval(conta); pula?.(); }
   function menu() {
     if (fonte?.online && !$('jogo').hidden) return fonte.sair();
@@ -565,6 +570,7 @@ const Jogo = (() => {
       botoes.forEach(b => { b.disabled = false; });
       if (d?.P && d.tela === 'jogo') retoma(salvo); else menu();
       dispatchEvent(new Event('truco:pronto'));
+      for (const x of ['madeira2.jpg', 'pano2.jpg', 'faixa2.png', 'franja2.png', 'madeira3.jpg', 'pano3.jpg', 'faixa3.png', 'franja3.png']) new Image().src = 'img/' + x;      // os outros cenários já ficam na mão
     });
   };
   const quente = window.claude?.hot;
