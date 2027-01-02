@@ -53,3 +53,12 @@ A loja pede política de privacidade: já existe em `www/privacidade.html`.
 npm run servir     # abre http://localhost:8080
 npm run teste
 ```
+
+## 5. Homologação
+
+Toda mudança passa antes por `https://ereism1.github.io/homologacao/` e só vai pro site oficial com o "pode subir" do dono.
+
+1. Trabalhar no ramo `homologacao` e rodar `oficina/publica_homologacao.sh`. Ele testa, monta e publica no repositório `ereism1/homologacao` (Pages no ramo `main`).
+2. Aprovado, juntar `homologacao` no `main` e enviar: isso publica o site oficial e compila os apps.
+
+O banco é outro (projeto Supabase `zdvagfwmrimdrrfohiua`), com contas e ranking só de teste. Mudou algo em `supabase/`? Aplica primeiro nele e, no "pode subir", no oficial (`uilpuqmiupviczezkcze`). Lá não tem login do Google nem e-mail de troca de senha.
