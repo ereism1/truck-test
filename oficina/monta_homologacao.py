@@ -1,6 +1,6 @@
 """Monta o site de homologação em saida-homologacao/, a partir de saida-site/ (rodar npm run site antes).
-É o mesmo site, com três trocas: banco de testes, faixa de aviso no topo e nada de aparecer no Google."""
-import hashlib,json,os,re,shutil
+É o mesmo site, com quatro trocas: banco de testes, faixa de aviso no topo, nada de aparecer no Google e nada guardado no navegador."""
+import json,os,re,shutil
 RAIZ=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));S=os.path.join(RAIZ,'saida-site');H=os.path.join(RAIZ,'saida-homologacao')
 SITE='https://ereism1.github.io/homologacao/'
 BANCO='https://zdvagfwmrimdrrfohiua.supabase.co';CHAVE='sb_publishable_rU2glhG_MBL4e6c6Tm4Tow_81MBYz2f'      # as duas são públicas, como em jogo/config.js
@@ -20,12 +20,15 @@ for d,_,fs in os.walk(H):
       i=re.search(r'<body[^>]*>',t);t=t[:i.end()]+FAIXA+t[i.end():] if i else t+FAIXA
       grava(p,t)
 m=os.path.join(H,'truco','manifest.webmanifest');j=json.loads(le(m));j.update(name='Truco Homologação',short_name='Truco HML');grava(m,json.dumps(j,ensure_ascii=False,indent=1))
-w=os.path.join(H,'truco');l=sorted(os.path.join(d,f) for d,_,fs in os.walk(w) for f in fs if f!='sw.js')
-v=hashlib.sha256(b''.join(open(f,'rb').read() for f in l)).hexdigest()[:10]
-t,n=re.subn(r"const VERSAO = 'truco-\w+'",f"const VERSAO = 'truco-hml-{v}'",le(os.path.join(w,'sw.js')));assert n==1;grava(os.path.join(w,'sw.js'),t)
+# no site oficial o sw.js guarda o jogo pra rodar sem internet; aqui ele só atrapalharia o teste, então busca sempre a versão mais nova
+grava(os.path.join(H,'truco','sw.js'),"""/* Homologação: nada fica guardado, pra cada publicação aparecer na hora. */
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('truco-')).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method === 'GET' && u.origin === location.origin) e.respondWith(fetch(u.href, { cache: 'no-cache' })); });
+""")
 grava(os.path.join(H,'.nojekyll'),'');grava(os.path.join(H,'robots.txt'),'User-agent: *\nDisallow: /\n')
 grava(os.path.join(H,'README.md'),'# Homologação do Jogada de Rei\n\nCópia de teste, gerada do ramo `homologacao` de https://github.com/ereism1/truck-test. Não editar aqui: cada publicação substitui tudo.\n')
 for d,_,fs in os.walk(H):      # nada da homologação pode falar com o banco de verdade
   for f in fs:
     if f.endswith(('.js','.html')): assert OFICIAL not in le(os.path.join(d,f)),('ainda aponta pro banco oficial:',f)
-print('homologação pronta em saida-homologacao/, versão',v)
+print('homologação pronta em saida-homologacao/')
