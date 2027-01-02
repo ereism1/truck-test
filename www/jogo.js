@@ -487,7 +487,6 @@ const Jogo = (() => {
   $('m-ajusta').addEventListener('click', () => { for (const x of ['efeitos', 'musica', 'vozes']) $('c-' + x).checked = prefs[x]; $('c-boca').checked = prefs.boca; $('c-vibra').checked = prefs.vibra; document.querySelectorAll('[name=ritmo]').forEach(x => { x.checked = +x.value === prefs.ritmo; }); $('d-ajuste').showModal(); });
   $('d-ajuste').addEventListener('change', () => { for (const x of ['efeitos', 'musica', 'vozes']) prefs[x] = $('c-' + x).checked; delete prefs.som; ajustaSom(); prefs.boca = $('c-boca').checked; prefs.vibra = $('c-vibra').checked; prefs.ritmo = +document.querySelector('[name=ritmo]:checked').value; grava('truco-gauderio-prefs', prefs); toca('carta'); });
   $('b-pronto').addEventListener('click', () => $('d-ajuste').close());
-  $('b-zera').addEventListener('click', () => { for (const x in retros) delete retros[x]; grava('truco-gauderio-retros', retros); menu(); });
   for (const x of ['mesa', 'rival']) $(x).addEventListener('pointerdown', () => { if (ocupado) pula?.(); });
   $('roda').addEventListener('click', e => { const p = e.target.closest('.gente')?.dataset.p; if (p === undefined) return; if (ocupado) pula?.(); if (fonte.online && G(+p).id) fonte.ficha(G(+p).id); });
   $('retrato').addEventListener('click', () => { if (fonte?.online && v && !emTime() && G(outro()).id) fonte.ficha(G(outro()).id); });
