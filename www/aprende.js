@@ -43,7 +43,7 @@ const Aprende = (() => {
   $('s1').addEventListener('change', compara); $('s2').addEventListener('change', compara); compara();
 
   /* pontuação */
-  $('valores').innerHTML = [['Envido', '2', '1'], ['Real envido', '3', '1'], ['Falta envido', 'o que falta pro da frente fechar a partida', '1'], ['Envido e depois real', '5', '2'], ['Flor', '3, sem precisar de resposta', ''], ['Flor contra flor', '6', '4'], ['Contra-flor e o resto', '6 mais o que falta', '4 (6 se veio depois da contra-flor)'], ['Truco', '2', '1'], ['Retruco', '3', '2'], ['Vale quatro', '4', '3']].map(l => `<tr>${l.map((x, i) => `<td>${i ? x : `<b>${x}</b>`}</td>`).join('')}</tr>`).join('');
+  $('valores').innerHTML = [['Envido', '2', '1'], ['Real envido', '3', '1'], ['Falta envido', 'o que falta pro da frente fechar a partida', '1'], ['Envido e depois real', '3', '2'], ['Flor', '3, sem precisar de resposta', ''], ['Flor contra flor', '6', '4'], ['Contra-flor e o resto', '6 mais o que falta', '4 (6 se veio depois da contra-flor)'], ['Truco', '2', '1'], ['Retruco', '3', '2'], ['Vale quatro', '4', '3']].map(l => `<tr>${l.map((x, i) => `<td>${i ? x : `<b>${x}</b>`}</td>`).join('')}</tr>`).join('');
   const conta = m => {
     if (Motor.ehFlor(m)) return [Motor.pontosFlor(m), `Flor: 20 mais ${m.map(c => c.n > 7 ? 0 : c.n).join(' + ')}`];
     const n = Motor.pontosEnvido(m), par = [[0, 1], [0, 2], [1, 2]].find(([i, k]) => m[i].s === m[k].s), v = c => c.n > 7 ? 0 : c.n;

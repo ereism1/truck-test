@@ -14,17 +14,17 @@ for (const t of ['Me caiu os butiá do bolso!', 'Mas que barbaridade!', 'Bem cap
 const sobra = r => { const h = { ...H.novo(), raiva: 1 }; for (let i = 0; i < 3; i++) H.esfria(h, r); return h.raiva; }; ok(sobra('lauro') > .75 && sobra('nico') < .1, 'memória');
 /* partidas inteiras: a marca do blefe é verdadeira, não sai na visão e o Humor muda sozinho */
 let graças = {}, viradas = {}, escapou = 0; const n0 = Date.now();
-for (let i = 0; i < 160; i++) {
+for (let i = 0; i < 160 || (i < 1600 && !escapou); i++) {      // entregar blefe é raro: joga mais se ainda não saiu
   const n = [2, 4, 6][i % 3], gente = Array.from({ length: n }, (_, p) => (p ? { tipo: 'bot', rival: R[(p + i) % 6] } : { tipo: 'pessoa', id: 'eu', nome: 'Tu' })); let m = T.nova({ gente }); m.graca = true; for (const p in m.humor) if (i % 2) m.humor[p].mimo = .9;
   for (let g = 0; m.s.vencedor === null; g++) {
     A(g < 4000); m = JSON.parse(JSON.stringify(m)); if (m.s.fim) { T.proxima(m); A.strictEqual(m.blefes.length, 0); continue; }
     const antes = m.blefes.length; let x; if (T.vezDoBot(m)) x = T.botJoga(m, Math.random, 30); else { const l = M.acoes(m.s, 0); x = T.pessoaJoga(m, 0, l[Math.floor(Math.random() * l.length)]); }
     const v = JSON.stringify(T.visao(m, 0)); ok(!/blefe|"sem"|graca|moral/.test(v), 'vazou na visão'); if (x.escapa) { escapou++; ok(m.blefes.length > antes && x.t === 'truco', 'só entrega blefe de verdade'); }
-    for (const z of x.graca) { graças[z.k] = (graças[z.k] || 0) + 1; const mano = m.s.fim; if (z.k === 'blefe_pego') ok(mano.venc !== z.p % 2, 'pego perde'); if (z.k === 'blefe_deu') ok(mano.venc === z.p % 2, 'colou ganha'); if (z.p === 0) ok(!z.calado && z.k === 'blefe_pego'); }
+    for (const z of x.graca) { graças[z.k] = (graças[z.k] || 0) + 1; const mano = m.s.fim; if (z.k === 'blefe_pego') ok(mano.venc !== z.p % 2, 'pego perde'); if (z.k === 'blefe_deu') ok(mano.venc === z.p % 2, 'colou ganha'); if (z.p === 0) ok(!z.calado && z.k === 'blefe_pego', 'graça da pessoa: ' + z.k); }
     for (const q in x.virou) viradas[x.virou[q]] = (viradas[x.virou[q]] || 0) + 1;
   }
 }
-for (const g of ['blefe_pego', 'blefe_deu', 'blefe_envido', 'susto']) ok(graças[g], 'nunca saiu ' + g); ok(viradas.alto && viradas.baixo && escapou);
+for (const g of ['blefe_pego', 'blefe_deu', 'blefe_envido', 'susto']) ok(graças[g], 'nunca saiu ' + g); ok(viradas.alto && viradas.baixo, 'humor não virou'); ok(escapou, 'nunca entregou blefe');
 /* sem P.graca (servidor do online), nada disso sai no lance */
 { let m = T.nova({ gente: [{ tipo: 'pessoa', id: 'a', nome: 'A' }, { tipo: 'bot', rival: 'nico' }] }); for (let i = 0; i < 400 && m.s.vencedor === null; i++) { if (m.s.fim) { T.proxima(m); continue; } const x = T.vezDoBot(m) ? T.botJoga(m, Math.random, 20) : T.pessoaJoga(m, 0, M.acoes(m.s, 0)[0]); ok(!('graca' in x) && !('escapa' in x) && !('virou' in x)); } }
 console.log(`humor ok: ${k} conferências | graças`, graças, '| viradas', viradas, '| entregou o blefe', escapou);

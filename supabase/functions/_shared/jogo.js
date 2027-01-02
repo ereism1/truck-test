@@ -103,12 +103,10 @@ const Motor = (() => {
   const vazaNova = (s, lider) => ({ lider, cartas: Array(s.n).fill(null), venc: null });
 
   const falta = s => s.alvo - Math.max(...s.pts);
-  const valorEnvido = (s, cadeia) => cadeia.includes('falta')
-    ? falta(s)
-    : cadeia.reduce((t, x) => t + (x === 'real' ? 3 : 2), 0);
-  const recusaEnvido = cadeia => cadeia.length === 1
-    ? 1
-    : cadeia.slice(0, -1).reduce((t, x) => t + (x === 'real' ? 3 : 2), 0);
+  /* o real envido não soma com o envido: vale 3 sozinho ou em cima dele */
+  const semFalta = cadeia => cadeia.includes('real') ? 3 : 2;
+  const valorEnvido = (s, cadeia) => cadeia.includes('falta') ? falta(s) : semFalta(cadeia);
+  const recusaEnvido = cadeia => cadeia.length === 1 ? 1 : semFalta(cadeia.slice(0, -1));
   /* f = flores cantadas por time; w = time que leva. Uma contra uma: 6 querida, 4 ou 6 achicada. */
   const totalFlor = f => 3 * (f[0].length + f[1].length);
   const recusaFlor = (cadeia, f, w) => (cadeia.length === 3 ? totalFlor(f) : 3 * f[w].length + 1);
@@ -406,7 +404,7 @@ const Motor = (() => {
     /* resposta a envido */
     if (v.pend?.tipo === 'envido') {
       const cad = v.pend.cadeia, nega = recusaEnvido(cad);
-      const vale = cad.includes('falta') ? v.alvo - Math.max(...v.pts) : cad.reduce((t, x) => t + (x === 'real' ? 3 : 2), 0);
+      const vale = cad.includes('falta') ? v.alvo - Math.max(...v.pts) : semFalta(cad);
       const q = ct.envido() - 0.1 - 0.1 * perfil.prudencia - 0.05 * (cad.length - 1) - (cad.at(-1) === 'falta' ? 0.08 : 0) + 0.14 * imp;
       if (nega >= faltaDele) return { t: pode('falta') ? 'falta' : 'quero' };
       if (q > 0.78 && pode('falta') && acaso(0.35)) return { t: 'falta' };
