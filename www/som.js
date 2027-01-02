@@ -2,7 +2,7 @@
    O navegador só libera áudio depois do primeiro toque na tela, então nada carrega antes dele. */
 const Som = (() => {
   const TRILHAS = [['milonga', 45.056], ['milonga2', 52.48], ['milonga3', 38.4], ['milonga4', 43.008]], MARGEM = .15;                              // nome e duração da volta; tem sobra nas pontas pra emendar sem estalo
-  const NIVEL = { musica: .28, baixa: .1, voz: 1, efeito: .8, carta: .9, tique: .7, hm: .14 };      // o hm fica abaixo da milonga e bem abaixo dos cantos
+  const NIVEL = { musica: .18, baixa: .065, voz: 1, efeito: .8, carta: .9, tique: .7, hm: .14 };      // o hm fica abaixo da milonga e bem abaixo dos cantos
   const VOZES = ['nico', 'amancio', 'lauro', 'bento', 'zulmira', 'nena'], CANTOS = ['truco', 'retruco', 'vale4', 'envido', 'real', 'falta', 'flor', 'contraflor', 'resto', 'quero', 'naoquero', 'baralho', ...[2, 3, 4, 5, 6].flatMap(i => ['quero' + i, 'naoquero' + i])];
   const EFEITOS = ['carta1', 'carta2', 'carta3', 'embaralha', 'dar', 'truco', 'retruco', 'vale4', 'tento', 'tentos', 'tique', 'vez', 'mao', 'ganha', 'perde'];
   const HMS = ['normal1', 'normal2', 'ironia1', 'ironia2', 'bravo1', 'bravo2', 'bravo3'].map(x => 'hm-' + x); let vezHm = false;

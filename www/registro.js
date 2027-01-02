@@ -1,7 +1,7 @@
 /* Registro de uso, pra segurança e manutenção. O que sai daqui está escrito em privacidade.html.
    Com conta: hora de entrada e saída do online. Contra o computador: só contagem, sem nada que diga quem é. */
 const Registro = (() => {
-  const VERSAO = '76bb515', nativo = window.Capacitor?.isNativePlatform?.(), onde = nativo ? (window.Capacitor.getPlatform?.() === 'ios' ? 'iphone' : 'android') : 'site';
+  const VERSAO = '8ad0da7', nativo = window.Capacitor?.isNativePlatform?.(), onde = nativo ? (window.Capacitor.getPlatform?.() === 'ios' ? 'iphone' : 'android') : 'site';
   let fuso = ''; try { fuso = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { }
   const ligado = !!REDE.url && (nativo || location.origin === new URL(REDE.site).origin || window.REGISTRA === true);      // em teste na máquina de alguém, não conta nada
   const fala = (corpo, token) => fetch(`${REDE.url}/functions/v1/registro`, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', apikey: REDE.chave, ...(token && { Authorization: `Bearer ${token}` }) }, body: JSON.stringify({ ...corpo, fuso, onde, versao: VERSAO }) });
