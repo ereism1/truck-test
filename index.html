@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Jogada de Rei</title>
+<meta name="description" content="Jogos de carta com baralho espanhol. O primeiro é o Truco Gaúcho: mano a mano, em duplas ou trios, contra o computador ou online.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2c1610">
+<link rel="icon" href="icones/favicon.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<link rel="stylesheet" href="truco/fontes/fontes.css">
+<script src="entrada.js"></script>
+<style>
+:root{--pala:#a8271f;--fundo:#7d1914;--creme:#f8edd2;--tinta:#26130d;--milho:#f6bd3b;--madeira:#2c1610;--t:"Alfa Slab One",Rockwell,Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:var(--madeira);color:var(--creme);font:500 17px/1.5 "Alegreya Sans","Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--t);font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4.6vw,46px)}p{margin:0;max-width:60ch}img{display:block;max-width:100%}a{color:inherit}
+:focus-visible{outline:3px solid var(--milho);outline-offset:3px}
+.faixa{padding:clamp(40px,6vw,76px) max(5vw,18px)}.dentro{max-width:1160px;margin:auto}
+.fita{height:44px;background:url(truco/img/faixa.png) center/auto 44px repeat-x}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border-radius:10px;font-weight:800;font-size:20px;text-decoration:none;background:linear-gradient(#f9cd62,#e2a02a);color:var(--tinta);box-shadow:0 4px 0 #8c5a12,0 8px 16px #0006}
+.bt.claro{background:linear-gradient(#fdf3da,#e8d6a6);box-shadow:0 4px 0 #9c8347,0 8px 16px #0006}
+.bt:hover{filter:brightness(1.06)}.bt:active{transform:translateY(3px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#capa{background:radial-gradient(ellipse 80% 90% at 65% 45%,#0000 30%,#3a0504b8),url(truco/img/pala.jpg) center/210px;overflow:clip}
+#topo{display:flex;justify-content:flex-end;gap:6px 22px;flex-wrap:wrap;padding:14px max(5vw,18px);font-weight:700;background:var(--madeira)}
+#topo a{text-decoration:none;min-height:44px;display:flex;align-items:center}#topo a:hover{color:var(--milho)}
+#heroi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:24px;min-height:min(620px,74vh);padding-block:36px;padding-inline:0;width:min(1160px,100% - 2*max(5vw,18px))}
+#heroi h1{font-size:clamp(52px,7.6vw,104px);text-shadow:0 2px 0 #7a4a1c,0 5px 0 #3a1d0a,0 12px 22px #0009}
+#heroi p{font-size:21px;margin:20px 0 28px;text-shadow:0 1px 4px #0009;max-width:32ch}
+#acoes{display:flex;flex-wrap:wrap;gap:14px}
+#reis{position:relative;height:clamp(300px,42vw,520px)}
+#reis img{position:absolute;border-radius:6.5%/4.2%;box-shadow:0 3px 4px #0008,0 18px 30px #0008;left:50%;top:50%;width:clamp(118px,17vw,206px)}
+#reis img:nth-child(1){transform:translate(-128%,-62%) rotate(-19deg)}
+#reis img:nth-child(2){transform:translate(26%,-66%) rotate(15deg)}
+#reis img:nth-child(3){transform:translate(-4%,-22%) rotate(31deg)}
+#reis img:nth-child(4){width:clamp(172px,24vw,296px);transform:translate(-56%,-49%) rotate(-5deg);box-shadow:0 4px 6px #0009,0 28px 44px #000b}
+@media(max-width:760px){#heroi{grid-template-columns:minmax(0,1fr);text-align:center;padding-block:22px 40px;gap:14px}#heroi p{margin-inline:auto}#acoes{justify-content:center}#reis{order:-1;height:310px}}
+</style>
+<header>
+<nav id="topo" aria-label="Principal"><a href="#jogos">Jogos</a><a href="#gente">Adversários</a><a href="#contato">Contato</a></nav>
+<div class="fita"></div>
+<div id="capa"><div class="faixa dentro" id="heroi">
+<div><h1>Jogada de Rei</h1><p>Jogos de carta com baralho espanhol, sotaque gaúcho e adversário que responde à altura.</p>
+<div id="acoes"><a class="bt" href="truco/">Jogar truco</a><a class="bt claro" href="#jogos">Ver os jogos</a></div></div>
+<div id="reis" aria-hidden="true"><img src="truco/img/c/12P.webp" alt=""><img src="truco/img/c/12E.webp" alt=""><img src="truco/img/c/12C.webp" alt=""><img src="truco/img/c/12O.webp" alt=""></div>
+</div></div>
+<div class="fita"></div>
+</header>
+
+<style>
+#jogos{background:var(--creme);color:var(--tinta)}
+#jogos h2{color:var(--pala)}
+#mesa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,5vw,64px);align-items:center;margin-top:28px}
+#mesa figure{margin:0;height:clamp(380px,46vw,520px);border-radius:18px;background:var(--pala) url(truco/img/pala.jpg) center/190px;overflow:hidden;display:grid;place-items:start center;padding-top:30px}
+#mesa figure img{width:min(300px,76%);border-radius:22px 22px 0 0;border:8px solid var(--tinta);border-bottom:0;box-shadow:0 18px 40px #0009}
+#mesa h3{font-size:clamp(28px,3.6vw,40px)}
+#mesa ul{list-style:none;margin:18px 0 26px;padding:0;display:grid;gap:10px;font-size:18px}
+#mesa li b{font-weight:800}
+#vem{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,44px);align-items:center;margin-top:clamp(32px,5vw,60px);padding-top:clamp(28px,4vw,44px);border-top:2px solid #d9c48f}
+#vem div{display:flex}#vem img{width:clamp(74px,10vw,118px);border-radius:6.5%/4.2%;box-shadow:0 5px 12px #0007}#vem img+img{margin-left:-46px;transform:rotate(7deg)}#vem img:first-child{transform:rotate(-7deg)}
+#vem h3{font-size:clamp(22px,2.6vw,30px);margin-bottom:8px}
+@media(max-width:760px){#mesa{grid-template-columns:minmax(0,1fr)}#mesa .bt{width:100%}}
+</style>
+<main>
+<section id="jogos" class="faixa"><div class="dentro">
+<h2>O primeiro jogo da casa</h2>
+<div id="mesa">
+<figure><img src="mesa.jpg" alt="Mesa do truco no celular, com as três cartas na mão e o adversário na frente"></figure>
+<div><h3>Truco Gaúcho</h3>
+<ul><li><b>Mano a mano, duplas ou trios</b>, sempre até 15 tentos</li><li><b>Envido, flor, truco, retruco e vale quatro</b></li><li><b>Contra o computador</b>, até sem internet</li><li><b>Online</b>, com teu nome, foto e estatísticas</li><li><b>Nunca jogou?</b> Tem tabela das cartas e treino</li></ul>
+<a class="bt" href="truco/">Jogar no navegador</a></div>
+</div>
+<div id="vem"><div aria-hidden="true"><img src="truco/img/c/verso.webp" alt=""><img src="truco/img/c/verso.webp" alt=""></div>
+<section><h3>As próximas cartas ainda estão viradas</h3><p>Outros jogos vão entrar nesta mesma mesa.</p></section></div>
+</div></section>
+
+<style>
+#gente{background:linear-gradient(#1a0b07b0,#1a0b07b0),url(truco/img/madeira.jpg) center/900px}
+#gente p{font-size:19px;margin-top:12px}
+#roda{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px 18px;margin-top:34px;text-align:center}
+#roda img{width:100%;max-width:142px;aspect-ratio:1;object-fit:cover;margin:0 auto 12px;border-radius:50%;border:3px solid #c9963f;box-shadow:0 0 0 2px #4a2c10,0 8px 18px #000a}
+#roda b{display:block;font-size:19px;font-weight:800;line-height:1.2}#roda span{display:block;font-size:16px;line-height:1.35;margin-top:4px}
+@media(max-width:860px){#roda{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:480px){#roda{grid-template-columns:repeat(2,minmax(0,1fr))}}
+footer{background:var(--fundo)}
+footer .dentro{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:26px 48px;align-items:start}
+footer h2{font-size:30px;margin-bottom:10px}footer nav{display:grid;gap:2px}footer nav a{min-height:44px;display:flex;align-items:center;font-weight:700}
+@media(max-width:640px){footer .dentro{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="gente" class="faixa"><div class="dentro">
+<h2>Seis adversários, seis pavios</h2><p>Provoca, elogia ou xinga: o que tu escreve mexe com o humor deles e com o jeito de jogar.</p>
+<div id="roda">
+<div><img src="truco/img/amancio.jpg" alt=""><b>Seu Amâncio</b><span>Joga firme e blefa pouco</span></div>
+<div><img src="truco/img/zulmira.jpg" alt=""><b>Dona Zulmira</b><span>Braba, ela não grita: faz conta</span></div>
+<div><img src="truco/img/nico.jpg" alt=""><b>Nico Trovoada</b><span>Blefador, explode e esquece</span></div>
+<div><img src="truco/img/bento.jpg" alt=""><b>Bento Payador</b><span>Aplauso derrete, derrota murcha</span></div>
+<div><img src="truco/img/nena.jpg" alt=""><b>Vó Nena</b><span>Doce, até ouvir palavrão</span></div>
+<div><img src="truco/img/lauro.jpg" alt=""><b>Lauro Fronteira</b><span>Quase nada abala</span></div>
+</div></div></section>
+</main>
+<div class="fita"></div>
+<footer id="contato" class="faixa"><div class="dentro">
+<div><h2>Jogada de Rei</h2><p>Aqui ninguém aposta: não entra nem sai dinheiro, vale só a honra e o direito de debochar.</p></div>
+<nav aria-label="Rodapé"><a href="mailto:gaudtruck@gmail.com">gaudtruck@gmail.com</a><a href="regras.html">Regras de convivência</a><a href="privacidade.html">Privacidade</a><a href="apagar-conta.html">Apagar minha conta</a></nav>
+</div></footer>
+</body>
+</html>

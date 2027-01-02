@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Painel · Jogada de Rei</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' https://accounts.google.com/gsi/ https://uilpuqmiupviczezkcze.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<link rel="icon" href="../icones/favicon.png">
+<link rel="stylesheet" href="../truco/fontes/fontes.css">
+<style>
+:root{--papel:#fbf4e1;--folha:#fffdf6;--tinta:#26130d;--fraca:#6d5547;--linha:#dccba6;--pala:#a8271f;--verde:#2f6b45;--t:"Alfa Slab One",Rockwell,Georgia,serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--papel);color:var(--tinta);font:500 17px/1.45 "Alegreya Sans","Trebuchet MS",sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px max(4vw,16px);background:#2c1610;color:#f8edd2}
+h1,h2{font-family:var(--t);font-weight:400;line-height:1.1;margin:0}h1{font-size:22px;margin-right:auto}h2{font-size:22px;color:var(--pala)}h3{margin:0;font-size:18px;font-weight:800}
+main{max-width:1180px;margin:auto;padding:22px max(4vw,16px) 60px}
+button,input,select{font:inherit;color:inherit}button{min-height:44px;padding:0 16px;border:1px solid var(--linha);border-radius:8px;background:var(--folha);font-weight:700;cursor:pointer}
+button:hover{border-color:var(--pala)}button:disabled{opacity:.55;cursor:default}button.forte{background:var(--pala);border-color:var(--pala);color:#fff}header button{background:none;border-color:#8a6a55;min-height:40px}
+button[aria-current=true]{background:#f6bd3b;border-color:#f6bd3b;color:var(--tinta)}button.nome{border:0;background:none;padding:0;min-height:40px;color:var(--pala);text-decoration:underline;text-underline-offset:3px}
+input{width:100%;min-height:46px;padding:0 12px;border:1px solid #b99f74;border-radius:8px;background:#fff}:focus-visible{outline:3px solid #d08a12;outline-offset:2px}
+.porta{max-width:420px;margin:6vh auto 0;display:grid;gap:16px}.porta label{display:grid;gap:4px;font-weight:700}.porta img{width:220px;height:220px;background:#fff;padding:8px;border-radius:8px;justify-self:center}.porta code{overflow-wrap:anywhere;font-size:16px;background:#fff;padding:6px 8px;border-radius:6px}p{margin:0}
+.erro{background:#f7d9d2;border-radius:8px;padding:10px 14px;font-weight:700;margin-bottom:16px}
+.barra{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:20px}.barra h2{margin-right:auto}.barra input{max-width:260px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px 28px;padding-bottom:22px;border-bottom:1px solid var(--linha)}.nums b{display:block;font-size:32px;line-height:1.1;font-weight:800}.nums span{color:var(--fraca)}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px 40px;margin-top:24px}
+.graf{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--tinta);margin-top:10px}.graf i{flex:1;max-width:36px;background:var(--pala);border-radius:3px 3px 0 0;min-height:0}.graf.b i{background:var(--verde)}.pes{display:flex;justify-content:space-between;color:var(--fraca);font-size:15px}
+.lista{list-style:none;margin:8px 0 0;padding:0}.lista li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:5px 0}.lista u{grid-column:1/-1;height:6px;border-radius:3px;background:var(--verde);text-decoration:none}
+.rola{overflow-x:auto;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--linha);vertical-align:top;white-space:nowrap}th{color:var(--fraca);font-weight:700}td.q{white-space:normal;min-width:240px;overflow-wrap:anywhere}
+.ao{color:var(--verde);font-weight:800}.nada{color:var(--fraca);padding:14px 0}.sec{margin-top:30px}
+</style>
+</head>
+<body>
+<header><h1>Painel do Truco</h1><nav id="abas" hidden><button data-v="resumo">Resumo</button> <button data-v="jogadores">Jogadores</button> <button data-v="erros">Erros</button></nav><button id="sair" hidden>Sair</button></header>
+<main><p class="erro" id="erro" role="alert" hidden></p><div id="corpo"><p class="nada">Abrindo…</p></div></main>
+<script src="../truco/config.js"></script>
+<script src="../truco/supabase.js"></script>
+<script src="painel.js"></script>
+</body>
+</html>
