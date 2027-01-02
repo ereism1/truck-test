@@ -3,7 +3,7 @@
 /* Motor do truco gaúcho (truco cego): mano a mano, duplas e trios.
    Não conhece tela nem rede: só regras, pontuação e a cabeça dos jogadores do computador.
    O mesmo arquivo roda no celular, no navegador e no servidor do online.
-   Pontuação conforme o Regulamento de Esportes Campeiros do MTG-RS (2024); a partida aqui é de 15 tentos.
+   Pontuação conforme o Regulamento de Esportes Campeiros do MTG-RS (2024), menos o real envido em cima do envido, que aqui vale 3; a partida é de 15 tentos.
    Naipes: E espadas, P paus, O ouros, C copas.
    Assentos 0..n-1 em volta da mesa; pares jogam contra ímpares (time = assento % 2). */
 const Motor = (() => {

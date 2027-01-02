@@ -83,7 +83,7 @@ etapa('dupla em sala fechada, com sinal e um do computador'); {
   const s = await a.rpc('criar_sala', { p_modo: 4, p_flor: true, p_testa: true }); await recusa(b.rpc('entrar_sala', { p_codigo: 'ZZZZZ' }), /não achei/); await b.rpc('entrar_sala', { p_codigo: s.codigo.toLowerCase() }); await c.rpc('entrar_sala', { p_codigo: s.codigo });
   await b.rpc('sentar', { p_assento: 3 }); await recusa(c.rpc('sentar', { p_assento: 0 }), /ocupado/); await recusa(b.pede('comecar', { completa: true }), /dono/); await recusa(a.pede('comecar'), /falta gente/);
   for (const j of [a, b, c]) { j.v = null; j.vistas = []; } await a.pede('comecar', { completa: true }); await espera(400); ok(b.v && c.v, 'aviso de começo chegou'); A.strictEqual(a.v.gente.filter(g => g.tipo === 'bot').length, 1);
-  let sinais = 0; await jogaAteOFim([a, b, c], 900, async at => { const j = at.find(z => z.v.sinaisMeus.length); if (j && sinais < 6 && Math.random() < .3) { await j.pede('sinal', { k: j.v.sinaisMeus[0] }).then(() => sinais++, () => { }); await espera(80); } }); await espera(300); confereSigilo([a, b, c]); ok(sinais > 0);
+  let sinais = 0; await jogaAteOFim([a, b, c], 900, async at => { const j = at.find(z => z.v.sinaisMeus.length); if (j && sinais < 6 && (!sinais || Math.random() < .3)) { await j.pede('sinal', { k: j.v.sinaisMeus[0] }).then(() => sinais++, () => { }); await espera(80); } }); await espera(300); confereSigilo([a, b, c]); ok(sinais > 0, 'nenhum sinal passou');
 }
 
 etapa('trios com seis pessoas'); {
