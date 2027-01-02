@@ -1,5 +1,6 @@
 node_modules
 saida-site/
+saida-homologacao/
 *.jks
 *.keystore
 chave.txt

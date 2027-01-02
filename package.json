@@ -8,6 +8,7 @@
   },
   "scripts": {
     "site": "python3 oficina/monta_site.py",
+    "homologacao": "npm run www && npm run site && python3 oficina/monta_homologacao.py",
     "www": "python3 oficina/monta_www.py && python3 oficina/monta_servidor.py",
     "teste": "node testes/regras.js && node testes/ordem.js && node testes/turma.js && node testes/partida.js && node testes/humor.js && node testes/hm.js && node testes/registro.mjs",
     "servir": "npm run www && npm run site && python3 -m http.server 8080 -d saida-site",

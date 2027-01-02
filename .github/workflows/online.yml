@@ -2,7 +2,7 @@
 name: Online
 on:
   push:
-    branches: [main]
+    branches: [main, homologacao]
     paths: ['supabase/**', 'jogo/**', 'testes/online/**', '.github/workflows/online.yml']
   workflow_dispatch:
 permissions: { contents: read }
